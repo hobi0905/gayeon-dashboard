@@ -1,0 +1,430 @@
+/* ══════════════════════════════════════════════════════
+   가연님 대시보드 — themes.css
+   🎄 12월 크리스마스 테마 오버라이드 (body[data-theme="xmas"])
+   ══════════════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════════════
+   🎄 12월 크리스마스 테마 — 크림 · 딥 그린 · 크리스마스 레드 · 골드
+   body[data-theme="xmas"] 일 때만 적용
+   ══════════════════════════════════════════════════════ */
+body[data-theme="xmas"]{
+  --page:#fffdf8;
+  --bg:#f7efe3;
+  --ink:#3b3229;
+  --ink-soft:#6b5a48;
+  --muted:#a2917d;
+  --line:#efe2d0;
+  --line-soft:#f7eddd;
+
+  --sky-050:#fdf8ee;
+  --sky-100:#f8efdf;
+  --sky-150:#f3e6d1;
+  --sky-200:#ecd9bd;
+  --sky-300:#dcc29c;
+  --sky-400:#c9a45c;
+  --sky-500:#a97f3e;
+
+  --pink:#f8e4e0;
+  --green:#e6efe2;
+  --yellow:#faeed3;
+  --purple:#efe6dc;
+  --peach:#fae5d6;
+
+  /* 차트 팔레트 — 크리스마스 테마 (딥 그린 · 골드 · 레드) */
+  --chart-1:#2c6049;
+  --chart-2:#c9a45c;
+  --chart-3:#a9373f;
+  --chart-4:#7fae8e;
+  --chart-5:#e0cba0;
+  --chart-6:#8a5c2a;
+  --chart-7:#cf9d93;
+  --chart-8:#a9b9a5;
+
+  --shadow-s:0 2px 8px rgba(120,95,60,.08);
+  --shadow-m:0 8px 24px rgba(120,95,60,.12);
+  --shadow-l:0 22px 60px rgba(58,45,30,.28);
+
+  --xgreen:#1f4a3a;
+  --xgreen-2:#2c6049;
+  --xred:#a9373f;
+  --xgold:#c9a45c;
+
+  background:
+    radial-gradient(1100px 420px at 8% -10%, #fff7e8 0%, rgba(255,247,232,0) 60%),
+    radial-gradient(900px 400px at 100% 0%, #f4ead7 0%, rgba(244,234,215,0) 55%),
+    radial-gradient(760px 520px at 50% 112%, #f4e6d2 0%, rgba(244,230,210,0) 60%),
+    var(--bg);
+  color:var(--ink);
+}
+body[data-theme="xmas"] .app{
+  background:var(--page);
+  box-shadow:0 0 0 1px rgba(233,221,201,.95), 0 24px 70px rgba(120,95,60,.12);
+}
+body[data-theme="xmas"] .top-band{
+  background:repeating-linear-gradient(115deg,#1f4a3a 0 8px,#2c6049 8px 11px,#f3e6d1 11px 20px,#fffaf0 20px 28px);
+  border-bottom-color:#e9ddcb;
+}
+body[data-theme="xmas"] .top-band::after{content:'❄';color:#1f4a3a;background:#fff8ec;}
+body[data-theme="xmas"] .stripe-rule{
+  background:repeating-linear-gradient(115deg,#1f4a3a 0 6px,#2c6049 6px 8px,#f1e4cf 8px 15px,#fffaf0 15px 22px);
+}
+
+/* cover */
+body[data-theme="xmas"] .cover{background:linear-gradient(180deg,#1f4a3a,#f6eddd);}
+body[data-theme="xmas"] .cover img{object-position:var(--ix,center) var(--iy,46%);}
+body[data-theme="xmas"] .cover-tint{
+  background:linear-gradient(180deg, rgba(31,74,58,0) 52%, rgba(255,250,242,.28) 82%, #fffdf8 100%);
+}
+body[data-theme="xmas"] .cover::after{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:
+    radial-gradient(2px 2px at 9% 22%, rgba(255,255,255,.85), transparent 60%),
+    radial-gradient(1.5px 1.5px at 22% 44%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(2px 2px at 31% 16%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1.4px 1.4px at 44% 56%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(2px 2px at 57% 26%, rgba(255,255,255,.7), transparent 60%),
+    radial-gradient(1.5px 1.5px at 68% 48%, rgba(255,255,255,.65), transparent 60%),
+    radial-gradient(2px 2px at 79% 20%, rgba(255,255,255,.75), transparent 60%),
+    radial-gradient(1.4px 1.4px at 88% 52%, rgba(255,255,255,.6), transparent 60%),
+    radial-gradient(1.8px 1.8px at 95% 30%, rgba(255,255,255,.7), transparent 60%);
+  background-repeat:no-repeat;
+}
+
+/* head & quote */
+body[data-theme="xmas"] .page-title{color:#2f5040;}
+body[data-theme="xmas"] .page-title::before{content:'❄';color:#c9a45c;}
+body[data-theme="xmas"] .page-title:focus{background:#f8f1e2;box-shadow:0 0 0 2px #e9dcc6;}
+body[data-theme="xmas"] .ghost-btn{background:#fffaf0;border-color:#ecdfcb;color:#6b5a48;box-shadow:0 2px 8px rgba(120,95,60,.08);}
+body[data-theme="xmas"] .ghost-btn:hover{background:#f8f0e1;transform:translateY(-1px);}
+body[data-theme="xmas"] .theme-toggle{border-color:#e2d2b9;color:#1f4a3a;}
+body[data-theme="xmas"] .quote-bar{
+  background:linear-gradient(90deg,#f6eddd 0%,#fdf8ee 62%,#fffcf5 100%);
+  border-color:#eddfc9;
+}
+body[data-theme="xmas"] .quote-stick{background:#a9373f;}
+body[data-theme="xmas"] .quote-text{color:#4d6247;}
+body[data-theme="xmas"] .quote-text:focus{background:rgba(255,255,255,.7);box-shadow:0 0 0 2px #e6d6bd;}
+
+/* sidebar */
+body[data-theme="xmas"] .block-title{background:#f4e9d7;border-color:#e9dcc6;color:#5d7358;}
+body[data-theme="xmas"] .nav-btn{
+  background:#fffdf8;border-color:#efe2d0;color:#4a4137;
+  box-shadow:0 2px 8px rgba(120,95,60,.07);
+}
+body[data-theme="xmas"] .nav-btn:hover{
+  background:linear-gradient(180deg,#fffdf6,#f8f0e1);border-color:#e3d3bb;
+  box-shadow:0 8px 20px rgba(120,95,60,.14);
+}
+body[data-theme="xmas"] .nav-ico{background:#f5ecd9;}
+body[data-theme="xmas"] .nav-arrow{color:#d3bf9f;}
+body[data-theme="xmas"] .dday-card{
+  background:linear-gradient(160deg,#1f4a3a 0%,#2a5c46 68%,#35684f 100%);
+  border-color:#2c5a45;
+  box-shadow:0 8px 22px rgba(31,74,58,.22);
+}
+body[data-theme="xmas"] .dday-num{color:#eccd8d;}
+body[data-theme="xmas"] .dday-name{color:#fdf6e8;}
+body[data-theme="xmas"] .dday-meta{color:#d8c9b0;}
+body[data-theme="xmas"] .dday-next{color:#e3d5be;border-top-color:rgba(255,255,255,.22);}
+body[data-theme="xmas"] .dday-empty{color:#f1e6d0;}
+body[data-theme="xmas"] .dday-card .tag{background:rgba(255,255,255,.14);color:#f6ead4;}
+body[data-theme="xmas"] .todo-card{background:#fffdf8;border-color:#efe2d0;}
+body[data-theme="xmas"] .todo-form input{background:#fdf8ee;border-color:#ecdfcb;}
+body[data-theme="xmas"] .todo-form input:focus{border-color:#d8c29c;box-shadow:0 0 0 3px #f8f1e3;background:#fffdf8;}
+body[data-theme="xmas"] .todo-form button{background:#e9dcc6;color:#1f4a3a;}
+body[data-theme="xmas"] .todo-form button:hover{background:#dfcfb2;}
+body[data-theme="xmas"] .todo-item:hover{background:#fdf7ec;}
+body[data-theme="xmas"] .todo-item .t{color:#4f463b;}
+body[data-theme="xmas"] .todo-item .chk{border-color:#dccdb6;}
+body[data-theme="xmas"] .todo-item.done .chk{background:#2c6049;border-color:#2c6049;}
+body[data-theme="xmas"] .deco-btn{background:linear-gradient(180deg,#fffdf6,#f8f0e1);border-color:#e3d3bb;color:#7d6a52;}
+body[data-theme="xmas"] .deco-btn:hover{background:#f6ecda;border-color:#d9c4a3;}
+
+/* main cards */
+body[data-theme="xmas"] .card{background:#fffdf8;border-color:#f0e4d2;box-shadow:0 2px 10px rgba(120,95,60,.07);}
+body[data-theme="xmas"] .clock-card{background:linear-gradient(165deg,#1f4a3a,#2b5d47);border-color:#2d5a45;}
+body[data-theme="xmas"] .flip{
+  background:#24523f;color:#f4e3c2;border-color:#3a6a52;
+  box-shadow:inset 0 -8px 14px rgba(0,0,0,.18), 0 3px 10px rgba(20,40,30,.2);
+}
+body[data-theme="xmas"] .flip::after{background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,235,200,.28),rgba(255,255,255,0));}
+body[data-theme="xmas"] .flip-ampm{color:#e8c98a;}
+body[data-theme="xmas"] .colon{color:#e8c98a;}
+body[data-theme="xmas"] .clock-sub{color:#d9cbb4;border-top-color:rgba(255,255,255,.18);}
+body[data-theme="xmas"] .clock-sec{color:#eccd8d;}
+body[data-theme="xmas"] .dot{color:rgba(255,255,255,.35);}
+body[data-theme="xmas"] .weather-card{background:linear-gradient(160deg,#fbf3e4,#fffdf8);}
+body[data-theme="xmas"] .weather-card:hover{border-color:#e6d5ba;box-shadow:0 10px 24px rgba(120,95,60,.16);}
+body[data-theme="xmas"] .weather-card:focus-visible{outline-color:#d9bf92;}
+body[data-theme="xmas"] .wx-hint{background:#f7eedf;border-color:#ecdfcb;color:#a2917d;}
+body[data-theme="xmas"] .weather-card:hover .wx-hint{background:#f2e6d2;border-color:#e2d2b9;color:#8a7458;}
+body[data-theme="xmas"] .wx-temp{color:#33543f;}
+body[data-theme="xmas"] .wx-place{color:#7d6a52;}
+body[data-theme="xmas"] .cat-card{border-color:#f0e4d2;}
+body[data-theme="xmas"] .cat-photo{border-color:#f0e4d2;background:#f6ecda;}
+body[data-theme="xmas"] .cat-caption{color:#a2917d;}
+
+/* calendar */
+body[data-theme="xmas"] .cal-title{color:#2f5040;}
+body[data-theme="xmas"] .mini-btn{background:#fffaf0;border-color:#ecdfcb;color:#8a7458;}
+body[data-theme="xmas"] .mini-btn:hover{background:#f8f0e1;border-color:#e0cfb4;}
+body[data-theme="xmas"] .cal-weekdays span{color:#ab9a84;}
+body[data-theme="xmas"] .cal-weekdays span:first-child{color:#b45f5a;}
+body[data-theme="xmas"] .cal-weekdays span:last-child{color:#6f8f6a;}
+body[data-theme="xmas"] .cal-cell{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .cal-cell:hover{background:#fdf7ec;border-color:#e6d5ba;}
+body[data-theme="xmas"] .cal-cell.out{background:#fdfaf3;}
+body[data-theme="xmas"] .cal-cell .dnum{color:#6a5c49;}
+body[data-theme="xmas"] .cal-cell.sun .dnum{color:#b45f5a;}
+body[data-theme="xmas"] .cal-cell.sat .dnum{color:#6f8f6a;}
+body[data-theme="xmas"] .cal-cell.today{
+  border-color:#c9a45c;background:linear-gradient(180deg,#fdf6e8,#f9eed8);
+  box-shadow:0 0 0 2px #fbf2e1 inset;
+}
+body[data-theme="xmas"] .cal-cell.today .dnum{background:#1f4a3a;color:#fdf6e8;}
+body[data-theme="xmas"] .chip.study{background:#e9f0e4;border-left-color:#9dbfa6;color:#4a6348;}
+body[data-theme="xmas"] .chip.exam{background:#dcebdc;border-left-color:#5f8f6e;color:#2f5a3e;font-weight:600;}
+body[data-theme="xmas"] .chip.personal{background:#f9e4df;border-left-color:#d99a92;color:#7a3c38;}
+body[data-theme="xmas"] .chip.health{background:#e8f1e2;border-left-color:#a9c9a2;color:#48603f;}
+body[data-theme="xmas"] .chip.trip{background:#faeed3;border-left-color:#dcbb7c;color:#7a5a24;}
+body[data-theme="xmas"] .chip.work{background:#f0e6da;border-left-color:#c5a98b;color:#6b5138;}
+body[data-theme="xmas"] .cal-spend{color:#a9373f;}
+body[data-theme="xmas"] .cal-income{color:#3f7a55;}
+body[data-theme="xmas"] .cal-save{color:#3f7a63;}
+body[data-theme="xmas"] .cal-carry{color:#a68f72;}
+body[data-theme="xmas"] .cal-plan{color:#a97f3e;}
+body[data-theme="xmas"] .cal-more{color:#c3b198;}
+body[data-theme="xmas"] .cal-legend{color:#a2917d;}
+body[data-theme="xmas"] .dotc.study{background:#dfe9d8;} body[data-theme="xmas"] .dotc.personal{background:#f6ddd7;}
+body[data-theme="xmas"] .dotc.health{background:#e2efdb;} body[data-theme="xmas"] .dotc.trip{background:#f7e8c9;}
+body[data-theme="xmas"] .dotc.work{background:#eddfd0;} body[data-theme="xmas"] .dotc.spend{background:#e3b9b5;}
+body[data-theme="xmas"] .dotc.income{background:#bcdcc6;}
+body[data-theme="xmas"] .dotc.saving{background:#c3dcc9;} body[data-theme="xmas"] .dotc.carry{background:#e6d8c2;}
+body[data-theme="xmas"] .dotc.plan{background:repeating-linear-gradient(45deg,#dcc09a,#dcc09a 2px,#faf1e1 2px,#faf1e1 4px);}
+
+/* footer / badge */
+body[data-theme="xmas"] .site-foot{border-top-color:#f2e7d6;color:#b3a28b;}
+body[data-theme="xmas"] .sync-badge{background:#faf3e6;border-color:#efe2d0;color:#a2917d;}
+body[data-theme="xmas"] .sync-badge.ok{color:#4f7a58;background:#f0f7ee;border-color:#e2efdc;}
+body[data-theme="xmas"] .sync-badge.warn{color:#a97f3e;background:#fdf6e8;border-color:#f2e3c7;}
+
+/* modal */
+body[data-theme="xmas"] .modal-backdrop{background:rgba(35,45,35,.35);}
+body[data-theme="xmas"] .modal{
+  background:linear-gradient(180deg,#fffdf8,#fffaf1 60%,#fdf7ec);
+  border-color:#efe0cc;
+}
+body[data-theme="xmas"] .modal-head{
+  background:linear-gradient(90deg,#f8f0e1,#fffcf4);
+  border-bottom-color:#f2e7d6;
+}
+body[data-theme="xmas"] .modal-title{color:#2f5040;}
+body[data-theme="xmas"] .modal-close{background:#fffaf0;color:#a2917d;box-shadow:0 2px 8px rgba(120,95,60,.1);}
+body[data-theme="xmas"] .modal-close:hover{background:#f8f0e1;color:#7d6a52;}
+body[data-theme="xmas"] .modal-body > .sec + .sec::before{background:repeating-linear-gradient(115deg,#f1e5d1 0 7px,#fffaf0 7px 14px);}
+body[data-theme="xmas"] .sec-head h3{color:#3f5b45;}
+body[data-theme="xmas"] .sec-count{background:#f7eedf;color:#a2917d;}
+body[data-theme="xmas"] .sec-note{color:#b09d86;}
+body[data-theme="xmas"] .sec-card{background:#fffbf3;border-color:#f2e7d6;}
+body[data-theme="xmas"] .check-row:hover{background:#fdf7ec;}
+body[data-theme="xmas"] .check-row .txt{color:#4a4137;}
+body[data-theme="xmas"] .check-row .chk{border-color:#dccbb2;background:#fffdf8;}
+body[data-theme="xmas"] .check-row.done .chk{background:#5f8f6e;border-color:#5f8f6e;}
+body[data-theme="xmas"] .check-row.done .txt{color:#b1a28c;}
+body[data-theme="xmas"] .progress{background:#f4ead9;}
+body[data-theme="xmas"] .progress > i{background:linear-gradient(90deg,#dcc08a,#2c6049);}
+body[data-theme="xmas"] .in{background:#fffdf8;border-color:#ecdcc6;}
+body[data-theme="xmas"] .in:focus{border-color:#d3bb95;box-shadow:0 0 0 3px #f8f1e3;}
+body[data-theme="xmas"] input[type="date"],body[data-theme="xmas"] input[type="time"]{background:#fffdf8;color:#5d4f3f;}
+body.ios[data-theme="xmas"] .date-shell.is-empty::after{color:#b8a58c;}
+body[data-theme="xmas"] .add-form .fld > span:first-child{color:#a2917d;}
+body[data-theme="xmas"] .add-form .fld > span:first-child small{color:#c0b09a;}
+body[data-theme="xmas"] .btn{border-color:#e6d6bf;background:linear-gradient(180deg,#fffdf6,#f7eedd);color:#6b5a48;}
+body[data-theme="xmas"] .btn:hover{background:#f3e8d4;border-color:#d9c4a3;}
+body[data-theme="xmas"] .btn.primary{background:#1f4a3a;border-color:#1f4a3a;color:#fbf3e3;font-weight:600;}
+body[data-theme="xmas"] .btn.primary:hover{background:#2c6049;border-color:#2c6049;}
+body[data-theme="xmas"] .btn.flat{background:#f8f0e1;color:#9c8a72;}
+body[data-theme="xmas"] .btn.flat:hover{background:#f3e8d4;}
+body[data-theme="xmas"] .drow{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .drow:hover{border-color:#e8d8bd;box-shadow:0 2px 8px rgba(120,95,60,.08);}
+body[data-theme="xmas"] .drow .muted{color:#ac9a85;}
+body[data-theme="xmas"] .tag{background:#f5ecdc;color:#8a7458;}
+body[data-theme="xmas"] .tag.시험{background:#e2eee2;color:#3f6b4d;}
+body[data-theme="xmas"] .tag.지원{background:#efe8dd;color:#7a6448;}
+body[data-theme="xmas"] .tag.면접{background:#f8e2dd;color:#a05a52;}
+body[data-theme="xmas"] .tag.발표{background:#faeed3;color:#9a7434;}
+body[data-theme="xmas"] .tag.done{background:#e8f1e3;color:#4f7a58;}
+body[data-theme="xmas"] .tag.soon{background:#faeed3;color:#9a7434;}
+body[data-theme="xmas"] .dday-pill{background:#f7eedf;color:#a97f3e;}
+body[data-theme="xmas"] .dday-pill.past{background:#faf5ec;color:#b8a790;}
+body[data-theme="xmas"] .dday-pill.income{background:#eaf4ec;color:#2f6b48;}
+body[data-theme="xmas"] .dday-pill.saving{background:#e6f0e4;color:#3f6b55;}
+body[data-theme="xmas"] .dday-pill.plan{background:#f7eedf;color:#a97f3e;}
+body[data-theme="xmas"] .tag.income{background:#e5f1e5;color:#3f6b4d;}
+body[data-theme="xmas"] .tag.saving{background:#e6f0e4;color:#3f6b55;}
+body[data-theme="xmas"] .tag.carry{background:#f1eadc;color:#8a7856;}
+body[data-theme="xmas"] .empty{background:#fffbf3;border-color:#f0e3d1;color:#b8a58d;}
+body[data-theme="xmas"] .stat{background:linear-gradient(160deg,#fffbf3,#fffdf8);border-color:#f1e5d3;}
+body[data-theme="xmas"] .stat .k{color:#ac9a85;}
+body[data-theme="xmas"] .stat .v{color:#3f6b4d;}
+body[data-theme="xmas"] .stat .v small{color:#a2917d;}
+body[data-theme="xmas"] .stat.spend .v{color:#a9373f;}
+body[data-theme="xmas"] .stat.plan .v{color:#a97f3e;}
+body[data-theme="xmas"] .stat.saving .v{color:#3f6b55;}
+body[data-theme="xmas"] .stat.income .v{color:#2c6049;}
+body[data-theme="xmas"] .stat.balance .v{color:#2f5040;}
+body[data-theme="xmas"] .stat.balance.neg .v{color:#a9373f;}
+body[data-theme="xmas"] .fin-subs-line{color:#a2917d;}
+body[data-theme="xmas"] .money-form.is-income .btn.primary{background:#2c6049;border-color:#2c6049;color:#fbf3e3;}
+body[data-theme="xmas"] .money-form.is-saving .btn.primary{background:#3f6b55;border-color:#3f6b55;color:#fbf3e3;}
+body[data-theme="xmas"] .stat-sub{color:#a97f3e;}
+body[data-theme="xmas"] .carry-bar{background:linear-gradient(160deg,#fffbf3,#fffdf8);border-color:#f1e5d3;color:#7b6a52;}
+body[data-theme="xmas"] .carry-bar:hover{border-color:#e3d3bb;box-shadow:0 6px 14px rgba(160,130,90,.10);}
+body[data-theme="xmas"] .carry-bar .carry-k{color:#8a7558;}
+body[data-theme="xmas"] .carry-bar .carry-flag{color:#d6c5a6;}
+body[data-theme="xmas"] .carry-bar.on .carry-flag{color:#2c6049;}
+body[data-theme="xmas"] .carry-bar .carry-note{color:#a97f3e;}
+body[data-theme="xmas"] .carry-bar.on .carry-note{color:#9a7b46;}
+body[data-theme="xmas"] .fcal .wd{color:#ab9a84;}
+body[data-theme="xmas"] .fcal-day{background:#fffbf3;border-color:#f2e7d6;}
+body[data-theme="xmas"] .fcal-day:hover{background:#fdf7ec;}
+body[data-theme="xmas"] .fcal-day.today{border-color:#c9a45c;background:#fdf6e8;}
+body[data-theme="xmas"] .fcal-day.sel{border-color:#2c6049;background:#f7eedf;box-shadow:0 0 0 1px #dcc29c inset;}
+body[data-theme="xmas"] .fcal-day .dn{color:#6a5c49;}
+body[data-theme="xmas"] .fcal-day .sp{color:#a9373f;}
+body[data-theme="xmas"] .fcal-day .inc{color:#2f6b48;}
+body[data-theme="xmas"] .fcal-day .sv{color:#3f6b55;}
+body[data-theme="xmas"] .fcal-day .cy{color:#a68f72;}
+body[data-theme="xmas"] .fcal-day .pl{color:#a97f3e;}
+body[data-theme="xmas"] .goal-card{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .goal-name{color:#3f5b45;}
+body[data-theme="xmas"] .goal-amt{color:#8a7458;}
+body[data-theme="xmas"] .goal-pct{color:#a97f3e;}
+body[data-theme="xmas"] .goal-bot{color:#ac9a85;}
+body[data-theme="xmas"] .loan-card{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .loan-round{color:#8a7355;}
+body[data-theme="xmas"] .loan-amt{color:#7a5c38;}
+body[data-theme="xmas"] .loan-rate{color:#a68f72;}
+body[data-theme="xmas"] .loan-meta dt{color:#b3a28c;}
+body[data-theme="xmas"] .loan-meta dd{color:#7a5c38;}
+body[data-theme="xmas"] .loan-bar > span,body[data-theme="xmas"] .loan-month{color:#a68f72;}
+body[data-theme="xmas"] .loan-meta .loan-pay{border-top-color:#f4ece0;}
+body[data-theme="xmas"] .loan-pay dt span,body[data-theme="xmas"] .loan-pay .lp-note{color:#b3a28c;}
+body[data-theme="xmas"] .loan-pay dd b{color:#7a5c38;}
+body[data-theme="xmas"] .loan-defer-card{background:linear-gradient(160deg,#fdf7ec,#fffdf8);border-color:#f0e2cd;}
+body[data-theme="xmas"] .switch{background:#eadfce;}
+body[data-theme="xmas"] .switch.on{background:#2c6049;}
+body[data-theme="xmas"] .mood-btn{background:#fffdf8;border-color:#f0e3d1;}
+body[data-theme="xmas"] .mood-btn.on{background:#f8f0e1;border-color:#c9a45c;box-shadow:0 0 0 2px #fbf4e6;}
+body[data-theme="xmas"] .diary-row{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .diary-row .sq{background:#f8f0e1;}
+body[data-theme="xmas"] .diary-row .dt{color:#ac9a85;}
+body[data-theme="xmas"] .diary-row .tx{color:#4a4036;}
+body[data-theme="xmas"] .habit-grid .hd{color:#ac9a85;}
+body[data-theme="xmas"] .habit-grid .hn{color:#4a4036;}
+body[data-theme="xmas"] .h-cell{background:#fffbf3;border-color:#f0e3d1;}
+body[data-theme="xmas"] .h-cell.on{background:#5f8f6e;border-color:#5f8f6e;}
+body[data-theme="xmas"] .h-cell.today{box-shadow:0 0 0 2px #f2e8d6;}
+body[data-theme="xmas"] .note-card{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .note-card h4{color:#3f5b45;}
+body[data-theme="xmas"] .note-card p{color:#54483c;}
+body[data-theme="xmas"] .note-card .nfoot{color:#ac9a85;}
+body[data-theme="xmas"] .note-card .ntag{color:#8a7a62;background:#fbf5e9;}
+body[data-theme="xmas"] .set-card{background:#fffbf3;border-color:#f2e7d6;}
+body[data-theme="xmas"] .set-card h4{color:#3f5b45;}
+body[data-theme="xmas"] .set-card .hint{color:#ac9a85;}
+body[data-theme="xmas"] .thumb{border-color:#efe2d0;background:#f8f0e1;}
+body[data-theme="xmas"] .pa-prev{background:#f8f0e1;border-color:#efe2d0;}
+body[data-theme="xmas"] .pa-head b{color:#3f5b45;}
+body[data-theme="xmas"] .pa-row{color:#8a7558;}
+body[data-theme="xmas"] .pa-row input[type="range"]::-webkit-slider-runnable-track{background:#f1e5d3;border-color:#eadcc8;}
+body[data-theme="xmas"] .pa-row input[type="range"]::-webkit-slider-thumb{background:#fffdf8;border-color:#b09367;}
+body[data-theme="xmas"] .pa-row input[type="range"]::-moz-range-track{background:#f1e5d3;border-color:#eadcc8;}
+body[data-theme="xmas"] .pa-row input[type="range"]::-moz-range-thumb{background:#fffdf8;border-color:#b09367;}
+body[data-theme="xmas"] .pa-row em{color:#a97f3e;}
+body[data-theme="xmas"] .preset{border-color:#efe2d0;background:#fffdf8;}
+body[data-theme="xmas"] .preset span{color:#a2917d;}
+body[data-theme="xmas"] .preset.on{border-color:#2c6049;background:#f8f0e1;box-shadow:0 0 0 2px #f1e5d3;}
+body[data-theme="xmas"] .preset.on span{color:#2f5040;}
+body[data-theme="xmas"] .theme-opt{border-color:#efe2d0;background:#fffdf8;}
+body[data-theme="xmas"] .theme-opt b{color:#3f5b45;}
+body[data-theme="xmas"] .theme-opt span{color:#a2917d;}
+body[data-theme="xmas"] .theme-opt.on{border-color:#2c6049;background:#f8f0e1;box-shadow:0 0 0 2px #f1e5d3;}
+body[data-theme="xmas"] .code{background:#fffdf8;border-color:#e6d6bf;color:#6a5a49;}
+body[data-theme="xmas"] .prompt{background:rgba(35,45,35,.38);}
+body[data-theme="xmas"] .prompt-box{background:#fffdf8;border-color:#efe2d0;}
+body[data-theme="xmas"] .prompt-box h4{color:#3f5b45;}
+body[data-theme="xmas"] .prompt-box p{color:#a2917d;}
+body[data-theme="xmas"] .pf{color:#a2917d;}
+body[data-theme="xmas"] .toast{background:rgba(31,74,58,.95);box-shadow:0 10px 26px rgba(31,60,45,.3);}
+body[data-theme="xmas"] a{color:#a97f3e;}
+
+/* weather 10-day modal */
+body[data-theme="xmas"] .wxm-place{color:#33543f;}
+body[data-theme="xmas"] .wxm-note{background:#f7eedf;border-color:#efe2d0;color:#a2917d;}
+body[data-theme="xmas"] .wxm-stamp{color:#b6a58e;}
+body[data-theme="xmas"] .wxm-loading{background:#fffbf3;border-color:#f0e3d1;color:#b09d86;}
+body[data-theme="xmas"] .wxm-today{background:linear-gradient(160deg,#fdf7ec,#fffdf8);border-color:#f0e4d2;}
+body[data-theme="xmas"] .wxm-now-temp{color:#2f5040;}
+body[data-theme="xmas"] .wxm-now-desc{color:#7d6a52;}
+body[data-theme="xmas"] .wxm-stat span{color:#b09d86;}
+body[data-theme="xmas"] .wxm-stat b{color:#3f5b45;}
+body[data-theme="xmas"] .wxm-hour{background:#fffbf3;border-color:#f3e9da;color:#9c8b76;}
+body[data-theme="xmas"] .wxm-hour.now{background:#fdf3e2;border-color:#ecd9b8;box-shadow:0 0 0 1px #f8eeda inset;}
+body[data-theme="xmas"] .wxm-hour .t{color:#b09d86;}
+body[data-theme="xmas"] .wxm-hour.now .t{color:#a97f3e;}
+body[data-theme="xmas"] .wxm-hour .d{color:#4a6348;}
+body[data-theme="xmas"] .wxm-hour .r{color:#a97f3e;}
+body[data-theme="xmas"] .wxm-day{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .wxm-day:hover{background:#fdf7ec;border-color:#e6d5ba;}
+body[data-theme="xmas"] .wxm-day.today{background:#fdf6e8;border-color:#e9d8bb;box-shadow:0 0 0 1px #fbf2e1 inset;}
+body[data-theme="xmas"] .wxm-day .wd{color:#7d6a52;}
+body[data-theme="xmas"] .wxm-day.today .wd{color:#a97f3e;}
+body[data-theme="xmas"] .wxm-day .lb{color:#4a4137;}
+body[data-theme="xmas"] .wxm-day .lb .r{color:#a97f3e;}
+body[data-theme="xmas"] .wxm-day .bar{background:#f2e7d6;}
+body[data-theme="xmas"] .wxm-day .bar i{background:linear-gradient(90deg,#9dbfa6,#e2c084);}
+body[data-theme="xmas"] .wxm-day .lo{color:#ac9a85;}
+body[data-theme="xmas"] .wxm-day .hi{color:#3f7a55;}
+body[data-theme="xmas"] .wxm-foot{color:#b6a58e;}
+
+@media (max-width:480px){
+  .theme-toggle .tt-label{display:none;}
+  .theme-toggle{padding:8px 11px;}
+}
+
+/* D-DAY 카드 안 구분 태그는 딥 그린 위에서도 또렷하게 */
+body[data-theme="xmas"] .dday-card .tag{background:rgba(255,255,255,.17);color:#fbf1de;}
+body[data-theme="xmas"] .page-title:empty:before{color:#c2ad8c;}
+body[data-theme="xmas"] .dday-pill small{color:#e6d5b6;}
+
+/* ── 🎯 홈 이달의 목표·📈 투자·원형 차트 — 크리스마스 테마 ── */
+body[data-theme="xmas"] .home-goals{background:#fffdf8;border-color:#f0e4d2;box-shadow:0 2px 8px rgba(120,95,60,.07);}
+body[data-theme="xmas"] .hg-count{color:#ac9a85;}
+body[data-theme="xmas"] .hg-pct{color:#a97f3e;}
+body[data-theme="xmas"] .hg-empty{color:#b6a58e;}
+body[data-theme="xmas"] .hg-form .in{background:#fffdf8;border-color:#f0e3d1;color:#4a4137;}
+body[data-theme="xmas"] .hg-form .in:focus{border-color:#dcc29c;background:#fffdf8;box-shadow:0 0 0 3px #faf2e4;}
+body[data-theme="xmas"] .hg-row.done .txt{color:#b1a28c;}
+body[data-theme="xmas"] .stat-btn:hover{background:linear-gradient(160deg,#fffdf6,#fffdf8);border-color:#e6d5ba;box-shadow:0 8px 18px rgba(120,95,60,.12);}
+body[data-theme="xmas"] .stat-go{color:#e0cba0;}
+body[data-theme="xmas"] .stat-btn:hover .stat-go{color:#a97f3e;}
+body[data-theme="xmas"] .donut .dring{stroke:#f7eddd;}
+body[data-theme="xmas"] .donut-cap{fill:#b6a58e;}
+body[data-theme="xmas"] .donut-total{fill:#2f5040;}
+body[data-theme="xmas"] .chart-legend li{color:#4f463b;}
+body[data-theme="xmas"] .chart-legend .pc{color:#2f5040;}
+body[data-theme="xmas"] .chart-legend .am{color:#ac9a85;}
+body[data-theme="xmas"] .chart-line{color:#b6a58e;border-top-color:#f2e7d6;}
+body[data-theme="xmas"] .chart-empty{color:#b6a58e;border-color:#f2e7d6;background:#fffdf8;}
+body[data-theme="xmas"] .fd-row{background:#fffdf8;border-color:#f3e9da;}
+body[data-theme="xmas"] .fd-row:nth-child(even){background:#fffbf3;}
+body[data-theme="xmas"] .fd-date{color:#ac9a85;}
+body[data-theme="xmas"] .fd-title{color:#4a4137;}
+body[data-theme="xmas"] .fd-cat{background:#f7eedf;color:#a97f3e;}
+body[data-theme="xmas"] .fd-amt{color:#a97f3e;}
+body[data-theme="xmas"] .fd-amt.income{color:#2f6b48;}
+body[data-theme="xmas"] .fd-amt.plan{color:#a97f3e;}
+body[data-theme="xmas"] .fd-amt.saving{color:#3f6b55;}
+body[data-theme="xmas"] .fd-flag{background:#f7eedf;color:#a97f3e;}
+
