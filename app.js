@@ -415,6 +415,13 @@ function setImgAdjust(kind, axis, value) {
   state.imgAdjust[kind] = a;
   return a;
 }
+/* 사진 조정값만 기기에 저장·동기화 (모달을 다시 그리지 않는 가벼운 저장) */
+function saveImgAdjust() {
+  state.updatedAt = Date.now();
+  if (state.meta) state.meta.pristine = false;
+  try { localStorage.setItem(LS_KEY, JSON.stringify(state)); } catch (e) {}
+  schedulePush();
+}
 function clearImgAdjust(kind) {
   if (!state.imgAdjust || !state.imgAdjust[kind]) return;
   delete state.imgAdjust[kind];
@@ -2607,7 +2614,8 @@ document.addEventListener('input', ev => {
 document.addEventListener('change', ev => {
   const t = ev.target.closest && ev.target.closest('[data-adjust]');
   if (!t) return;
-  commit();
+  /* 저장만 하고 모달은다시 그리지 않는다 — 슬라이더가 튀지 않고 드래그가 끈기지 않게 */
+  saveImgAdjust();
 }, true);
 
 /* ───────────── click actions ───────────── */
