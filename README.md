@@ -93,13 +93,27 @@
 # 의존성 (jsdom)
 npm install
 
-# 테스트
-npm test        # tests/smoke.test.js  (DOM 동작 425개)
-                # tests/sync.test.js   (암호화 9개)
-                # tests/loans.test.js  (햇살론유스 납부 계산 79개)
+# 테스트 (7개 스위트)
+npm test          # smoke(426) · sync(9) · loans(100) · categories(82) · carry(47) · photo(44) · modules(22)
 ```
 
-- `index.html` · `styles.css` · `app.js` 세 파일이 전부입니다. 빌드 과정 없음.
+- 빌드 과정 없음. GitHub Pages에서 `index.html`이 `src/main.js`를 ES 모듈로 그대로 불러옵니다.
+- 코드 구조 (2026-12-04 1단계 리팩터링):
+
+```
+styles/{base,modals,themes}.css   화면 스타일 (base → modals → themes 순서로 불러옴)
+src/main.js                       앱 진입점 — 부팅·초기화·window.__GD
+src/lib/                          helpers(날짜·문자열·DOM) · html(공통 폼/조각)
+src/config/constants.js           테마 프리셋·시드 데이터·카테고리·대출 상수
+src/state/                        store(전역 상태·normalize·저장·commit) · uiState(보고 있는 달·열린 모달)
+src/domain/                       loans(상환 계산) · carryover(전달 잔액) · calendar(일정) · dday · finance · subs · categories
+src/services/                     sync(Supabase 암호화) · weather(Open-Meteo) · images(업로드·사진 크기/위치)
+src/ui/                           modal · home · study · finance · invest · wishlist · memo · settings · dayModal
+                                  financeDetailModal · calendarModal · weatherModal · categorySheet · actions(클릭·폼 위임)
+tests/harness.js                  index.html이 부르는 CSS·main.js 모듈 그래프를 읽어 jsdom에서 실행
+```
+
+- `localStorage` 키(`gayeon_dashboard_v3` 등)와 Supabase `trip_dashboards` 암호화 데이터 구조는 리팩터링 전과 같습니다.
 - 에셋: `cover-sky-cat.jpg`(기본 커버) · `photo-sea.jpg` · `photo-cd.jpg` · `cover-cozy-cat.jpg`(파스텔 프리셋) · `cat-card.jpg`(고양이 카드) · `profile-avatar.png`(하치와레 프로필) · `xmas-*.jpg`(크리스마스 프리셋 8장 + 썸네일) · `apple-touch-icon.png`(180) · `icon-192.png` · `icon-512.png`
 - iOS 홈 화면: `manifest.webmanifest` + `apple-touch-icon`(하치와레)로 추가
 - 배포: `gh-pages` 브랜치 루트 → GitHub Pages.

@@ -4,13 +4,14 @@
   "private": true,
   "description": "가연님을 위한 파스텔 하늘색 개인 대시보드 (아이패드 최적화)",
   "scripts": {
-    "test": "node tests/smoke.test.js && node tests/sync.test.js && node tests/loans.test.js && node tests/categories.test.js && node tests/carry.test.js && node tests/photo.test.js",
+    "test": "node tests/smoke.test.js && node tests/sync.test.js && node tests/loans.test.js && node tests/categories.test.js && node tests/carry.test.js && node tests/photo.test.js && node tests/modules.test.js",
     "test:smoke": "node tests/smoke.test.js",
     "test:sync": "node tests/sync.test.js",
     "test:loans": "node tests/loans.test.js",
     "test:categories": "node tests/categories.test.js",
     "test:carry": "node tests/carry.test.js",
-    "test:photo": "node tests/photo.test.js"
+    "test:photo": "node tests/photo.test.js",
+    "test:modules": "node tests/modules.test.js"
   },
   "devDependencies": {
     "jsdom": "^24.0.0"

@@ -4,12 +4,13 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const { loadAppSource, loadCss } = require('./harness');
 
 const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
   .replace(/<script[^>]*src=[^>]*><\/script>/g, '');
-const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
-const css = fs.readFileSync(path.join(ROOT, 'styles.css'), 'utf8');
+const app = loadAppSource();
+const css = loadCss();
 
 let pass = 0, fail = 0;
 const results = [];

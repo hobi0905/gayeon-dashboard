@@ -3,11 +3,12 @@
 const fs = require('fs');
 const path = require('path');
 const { JSDOM } = require('jsdom');
+const { loadAppSource, loadCss } = require('./harness');
 
 const ROOT = path.join(__dirname, '..');
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
   .replace(/<script[^>]*src=[^>]*><\/script>/g, '');
-const app = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const app = loadAppSource();
 
 let pass = 0, fail = 0;
 const results = [];
@@ -174,7 +175,7 @@ const gotoHomeCalendar = dateStr => {
   ok(!!wcard && wcard.dataset.act === 'open-weather', '날씨 카드를 누르면 모달 여는 액션');
   ok(wcard.getAttribute('role') === 'button' && wcard.getAttribute('tabindex') === '0', '날씨 카드 role·tabindex 접근성');
   ok(wcard.textContent.includes('10일 예보'), '날씨 카드에 “10일 예보 >” 힌트');
-  const appSrc = fs.readFileSync(path.join(__dirname, '..', 'app.js'), 'utf8');
+  const appSrc = app;
   ok(/navigator\.geolocation/.test(appSrc) && appSrc.includes('forecast_days=10'), '현 위치 + forecast_days=10 요청');
 
   click(wcard);
@@ -217,7 +218,7 @@ const gotoHomeCalendar = dateStr => {
   wcard.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
   ok(!$('#modalRoot').hidden, 'Enter 키로도 날씨 모달 열림');
   click($('[data-act="modal-close"]'));
-  const cssWx = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const cssWx = loadCss();
   ok(/\.weather-card\{[^}]*cursor:pointer/.test(cssWx), '날씨 카드 cursor:pointer');
   ok(/\.wxm-day\{[^}]*font-size:14px/.test(cssWx), '10일 예보 행 14px');
 
@@ -495,7 +496,7 @@ const gotoHomeCalendar = dateStr => {
   ok(saved && saved.title === '가연 대시보드', '제목이 저장 데이터에 반영');
 
   console.log('▸ 모달 글씨 크기');
-  const css = fs.readFileSync(path.join(__dirname, '..', 'styles.css'), 'utf8');
+  const css = loadCss();
   ok(/\.check-row\{[^}]*font-size:15\.5px/.test(css), '목표·체크 항목 15.5px');
   ok(/\.drow\{[^}]*font-size:15px/.test(css), '가계부·일정 행 15px');
   ok(/\.note-card p\{[^}]*font-size:15px/.test(css), '메모 본문 15px');
@@ -781,7 +782,8 @@ const gotoHomeCalendar = dateStr => {
   ok(/\.habit-grid \.hn \.hx,\.habit-grid \.hn \.he\{[^}]*opacity:0/.test(css), '습관 수정·삭제 버튼 스타일');
   ok(/\.note-card \.ntag\{/.test(css), '메모 태그 스타일');
   const html2 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(/styles\.css\?v=36/.test(html2) && /app\.js\?v=30/.test(html2), '캐시 버스터 올림', (html2.match(/\?v=\d+/g) || []).join(','));
+  ok(/styles\/base\.css\?v=37/.test(html2) && /styles\/modals\.css\?v=37/.test(html2) && /styles\/themes\.css\?v=37/.test(html2)
+    && /src\/main\.js\?v=37/.test(html2), '캐시 버스터 올림 (스타일 3장 + 모듈 진입점)', (html2.match(/\?v=\d+/g) || []).join(','));
 
   console.log('▸ 홈 이달의 목표 연동');
   click($('[data-act="modal-close"]'));
