@@ -4,7 +4,7 @@
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
 import { clampRange, parseTags } from '../lib/helpers.js';
-import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, normalizeLoans, purgeRetiredSeeds, seedState } from '../config/constants.js';
+import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, mergeStudyDailySeed, normalizeLoans, normalizeStudyDaily, purgeRetiredSeeds, seedState } from '../config/constants.js';
 import { subStartDate } from '../domain/subs.js';
 import { renderSyncBadge, schedulePush } from '../services/sync.js';
 import { renderModal, toast } from '../ui/modal.js';
@@ -20,7 +20,12 @@ export let pendingSeedCleanup = false;
 export function normalize(s) {
   const base = seedState();
   const out = Object.assign({}, base, s);
-  out.study = Object.assign({ month: [], week: [], today: [], exams: [] }, s.study || {});
+  const study = s.study || {};
+  out.study = Object.assign({ month: [], week: [], today: [], exams: [] }, study);
+  out.study.daily = normalizeStudyDaily(study.daily);
+  /* 12일 계획(2026-12-07~18)은 처음 한 번만 채운다 — 그 뒤에는 사용자가 고치고 지운 그대로 둔다 */
+  out.study.dailySeeded = true;
+  if (!study.dailySeeded) mergeStudyDailySeed(out.study.daily);
   out.finance = Object.assign({ expenses: [], goals: [], invest: [], subs: [], planned: [], customCategories: [] }, s.finance || {});
   out.finance.loans = normalizeLoans(out.finance.loans);
   /* 사용자 정의 카테고리 — 문자열/객체 어느 쪽으로 저장됐어도 {name, icon, color}로 맞춘다 */

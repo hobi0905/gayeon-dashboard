@@ -173,6 +173,59 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
   border:1px dashed #e7f1f9;border-radius:12px;background:#fcfdff;line-height:1.7;
 }
 
+/* ───────────── 📅 STUDY 캘린더 · 일별 목표 ───────────── */
+.stud-nav{margin-left:auto;display:flex;align-items:center;gap:6px;}
+.stud-month{font-family:var(--font-num);font-weight:600;font-size:13.5px;color:#5f7f97;min-width:78px;text-align:center;letter-spacing:.01em;}
+.stud-cal{gap:7px;}
+.stud-weekdays{margin-bottom:1px;}
+.stud-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;}
+.stud-cell{
+  position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;
+  min-height:54px;padding:5px 6px 4px;border-radius:11px;border:1px solid #edf5fc;background:#fff;
+  text-align:left;overflow:hidden;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s;
+}
+.stud-cell.out{background:none;border:none;pointer-events:none;}
+.stud-cell:hover{background:#f6fbff;border-color:#d9eaf7;transform:translateY(-1px);}
+.stud-cell.sun .stud-dnum{color:#d99aa7;}
+.stud-cell.sat .stud-dnum{color:#8fb4d4;}
+.stud-cell.today{border-color:#a9cee9;background:linear-gradient(180deg,#f2f9ff,#eaf5fe);}
+.stud-cell.sel{border-color:#8fb9d9;box-shadow:0 0 0 2px #e3f1fd inset;}
+.stud-cell.has-goal{background:#fbfdff;}
+.stud-cell.all-done{background:#f2f9f4;border-color:#dbeee1;}
+.stud-dnum{font-family:var(--font-num);font-weight:600;font-size:12px;color:#5a7183;line-height:1.25;}
+.stud-cell.today .stud-dnum{color:#4d7fa3;}
+.stud-exam{
+  max-width:100%;font-size:9.5px;line-height:1.35;padding:1px 5px;border-radius:6px;
+  background:#e0eefb;color:#5a86a8;font-weight:600;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:stretch;
+}
+.stud-prog{font-family:var(--font-num);font-size:10.5px;font-weight:600;color:#93b0c6;margin-top:auto;line-height:1.3;letter-spacing:.01em;}
+.stud-cell.all-done .stud-prog{color:#5f9b7d;}
+.stud-legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11.5px;color:#adbcc8;line-height:1.5;padding-top:1px;}
+.stud-legend .stud-dot{display:inline-block;width:8px;height:8px;border-radius:3px;background:#e7f3fd;border:1px solid #cfe4f6;margin-right:5px;vertical-align:middle;}
+.stud-legend-note{margin-left:auto;color:#b9c7d2;text-align:right;}
+
+.stud-day{gap:9px;padding:14px 15px;}
+.stud-blank{font-size:13.5px;color:#b3c2ce;text-align:center;padding:22px 12px;border-style:dashed;line-height:1.7;}
+.stud-day-head{display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.stud-day-date{font-family:var(--font-serif);font-weight:700;font-size:15.5px;color:#3c5162;letter-spacing:-.01em;}
+.stud-day-date.sun{color:#c98a99;}
+.stud-day-date.sat{color:#7fa6c6;}
+.stud-today-pill{font-size:11px;font-weight:600;color:#4d7fa3;background:#e8f3fd;border-radius:999px;padding:2px 8px;}
+.stud-dday-pill{font-family:var(--font-num);font-size:11.5px;font-weight:600;color:#8aa9c1;background:#f4fafe;border-radius:999px;padding:2px 8px;}
+.stud-title-row{display:flex;align-items:flex-start;gap:4px;}
+.stud-title{
+  flex:1 1 auto;min-width:0;border:none;background:none;padding:1px 0;text-align:left;
+  font-family:inherit;font-size:15.5px;font-weight:600;line-height:1.55;color:#456f8e;
+  word-break:keep-all;overflow-wrap:break-word;
+}
+.stud-title:hover{color:#2f5b7c;}
+.stud-title.is-empty{color:#b3c2ce;font-weight:400;}
+.stud-prog-row{display:flex;align-items:center;gap:9px;}
+.stud-prog-row .progress{flex:1 1 auto;}
+.stud-prog-txt{font-family:var(--font-num);font-size:12px;font-weight:600;color:#8aa9c1;white-space:nowrap;}
+.stud-add{margin-top:2px;}
+
 /* summary stats */
 .stat-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;}
 .stat{background:linear-gradient(160deg,#f7fbff,#fdfeff);border:1px solid #e9f3fb;border-radius:14px;padding:10px 12px;}
@@ -644,6 +697,15 @@ a{color:#6f9dc2;}
   .drow{gap:8px;}
   .drow .grow{flex:1 1 0;}
   .add-form > .btn{width:100%;}
+  .stud-cell{min-height:58px;padding:4px 4px 3px;}
+  .stud-exam{font-size:8.5px;padding:1px 3px;border-radius:5px;}
+  .stud-prog{font-size:9.5px;}
+  .stud-nav{gap:4px;}
+  .stud-month{min-width:66px;font-size:12.5px;}
+  .stud-legend{gap:4px;font-size:11px;}
+  .stud-legend-note{margin-left:0;text-align:left;}
+  .stud-day{padding:12px 13px;}
+  .stud-title{font-size:15px;}
 }
 
 @media (max-width:430px){
@@ -673,6 +735,8 @@ a{color:#6f9dc2;}
   .todo-item .del{padding:6px;font-size:14px;}
   .check-row{padding:9px 6px;}
   .check-row .chk{width:22px;height:22px;font-size:12px;}
+  .stud-title{padding:5px 0;}
+  .stud-cell{min-height:56px;}
   .h-cell{width:27px;height:27px;font-size:12px;}
   .habit-grid{grid-template-columns:1fr repeat(7,30px);}
   .switch{width:44px;height:25px;}

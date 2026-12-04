@@ -428,3 +428,30 @@ body[data-theme="xmas"] .fd-amt.plan{color:#a97f3e;}
 body[data-theme="xmas"] .fd-amt.saving{color:#3f6b55;}
 body[data-theme="xmas"] .fd-flag{background:#f7eedf;color:#a97f3e;}
 
+
+/* ── 📅 STUDY 캘린더 · 일별 목표 — 크리스마스 테마 ── */
+body[data-theme="xmas"] .stud-month{color:#8a7458;}
+body[data-theme="xmas"] .stud-cell{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .stud-cell:hover{background:#fdf7ec;border-color:#e6d5ba;}
+body[data-theme="xmas"] .stud-cell.today{background:linear-gradient(180deg,#fdf8ee,#fbf1e1);border-color:#e2d2b9;}
+body[data-theme="xmas"] .stud-cell.sel{border-color:#c9a45c;box-shadow:0 0 0 2px #f6ecd9 inset;}
+body[data-theme="xmas"] .stud-cell.has-goal{background:#fffdf8;}
+body[data-theme="xmas"] .stud-cell.all-done{background:#f4f8ef;border-color:#dde8d3;}
+body[data-theme="xmas"] .stud-cell.today .stud-dnum{color:#a97f3e;}
+body[data-theme="xmas"] .stud-dnum{color:#6b5a48;}
+body[data-theme="xmas"] .stud-exam{background:#e2eee2;color:#3f6b4d;}
+body[data-theme="xmas"] .stud-prog{color:#b09d86;}
+body[data-theme="xmas"] .stud-cell.all-done .stud-prog{color:#4f7a58;}
+body[data-theme="xmas"] .stud-legend{color:#b09d86;}
+body[data-theme="xmas"] .stud-legend .stud-dot{background:#f7eedf;border-color:#e6d5ba;}
+body[data-theme="xmas"] .stud-legend-note{color:#b6a58e;}
+body[data-theme="xmas"] .stud-blank{color:#b6a58e;border-color:#f2e7d6;}
+body[data-theme="xmas"] .stud-day-date{color:#3f5b45;}
+body[data-theme="xmas"] .stud-day-date.sun{color:#a96a6a;}
+body[data-theme="xmas"] .stud-day-date.sat{color:#7a8a72;}
+body[data-theme="xmas"] .stud-today-pill{background:#f7eedf;color:#a97f3e;}
+body[data-theme="xmas"] .stud-dday-pill{background:#f7eedf;color:#8a7458;}
+body[data-theme="xmas"] .stud-title{color:#2f5040;}
+body[data-theme="xmas"] .stud-title:hover{color:#1f4a3a;}
+body[data-theme="xmas"] .stud-title.is-empty{color:#b6a58e;}
+body[data-theme="xmas"] .stud-prog-txt{color:#a2917d;}

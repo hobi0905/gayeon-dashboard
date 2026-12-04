@@ -3,7 +3,7 @@
    클릭 액션 위임 · 폼 제출 라우팅
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, $$, clampNum, isYM, parseTags, tagText, todayISO, uid, ymAdd } from '../lib/helpers.js';
+import { $, $$, clampNum, fmtDateKo, isYM, parseTags, tagText, todayISO, uid, ymAdd } from '../lib/helpers.js';
 import { catOptionHtml } from '../lib/html.js';
 import { LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
@@ -19,7 +19,7 @@ import { applyImgAdjust, clearImgAdjust, saveImgAdjust, setImgAdjust } from '../
 import { askPrompt, closeModal, openModal, renderModal, toast } from './modal.js';
 import { openCatSheet, syncCatPicker } from './categorySheet.js';
 import { renderCalendar, switchTheme, themeCover } from './home.js';
-import { EXAM_TYPES, GOAL_META } from './study.js';
+import { EXAM_TYPES, GOAL_META, ensureStudyDay, studyDayOf } from './study.js';
 import { MOODS } from './memo.js';
 import { openCalendarModal } from './calendarModal.js';
 
@@ -33,6 +33,13 @@ export const FORMS = {
     const scope = form.dataset.scope;
     const text = fv(form, 'text'); if (!text) return;
     state.study[scope].push({ id: uid(), text, done: false });
+    form.reset(); commit();
+  },
+  /* STUDY 캘린더 — 그날의 할 일 추가 */
+  studitem(form) {
+    const ds = form.dataset.date;
+    const text = fv(form, 'text'); if (!ds || !text) return;
+    ensureStudyDay(ds).items.push({ id: uid(), text, done: false });
     form.reset(); commit();
   },
   exam(form) {
@@ -238,6 +245,51 @@ document.addEventListener('click', async ev => {
       const it = state.todo.find(x => x.id === id); if (!it) break;
       const r = await askPrompt({
         title: 'TO-DO 수정',
+        fields: [{ key: 'text', label: '할 일', value: it.text, full: true }],
+        confirmText: '저장',
+      });
+      if (!r) break;
+      const text = (r.text || '').trim();
+      if (!text) { toast('할 일을 채워주세요'); break; }
+      it.text = text; commit(); break;
+    }
+
+    /* STUDY 캘린더 · 일별 목표 */
+    case 'stud-prev': ui.studyMonth = new Date(ui.studyMonth.getFullYear(), ui.studyMonth.getMonth() - 1, 1); ui.studySel = null; renderModal(); break;
+    case 'stud-next': ui.studyMonth = new Date(ui.studyMonth.getFullYear(), ui.studyMonth.getMonth() + 1, 1); ui.studySel = null; renderModal(); break;
+    case 'stud-today': ui.studyMonth = new Date(); ui.studyMonth.setDate(1); ui.studySel = todayISO(); renderModal(); break;
+    case 'stud-day': ui.studySel = t.dataset.date; renderModal(); break;
+    case 'stud-title-edit': {
+      const ds = t.dataset.date;
+      const day = ensureStudyDay(ds);
+      const r = await askPrompt({
+        title: `${fmtDateKo(ds)} 목표`,
+        message: '그날 하루의 목표를 한 줄로 적어두면 캘린더와 진행률 위에 함께 보여요.',
+        fields: [{ key: 'title', label: '목표 한 줄', value: day.title || '', full: true, placeholder: '예: 1과목 1~7강 / 교재 1~2장' }],
+        confirmText: '저장',
+      });
+      if (!r) break;
+      day.title = (r.title || '').trim();
+      commit(); break;
+    }
+    case 'stud-item-toggle': {
+      const day = studyDayOf(t.dataset.date);
+      const it = day && day.items.find(x => x.id === id);
+      if (it) { it.done = !it.done; commit(); } break;
+    }
+    case 'stud-item-del': {
+      const ds = t.dataset.date;
+      const day = studyDayOf(ds);
+      if (!day) break;
+      day.items = day.items.filter(x => x.id !== id);
+      commit(); break;
+    }
+    case 'stud-item-edit': {
+      const ds = t.dataset.date;
+      const day = studyDayOf(ds);
+      const it = day && day.items.find(x => x.id === id); if (!it) break;
+      const r = await askPrompt({
+        title: '할 일 수정',
         fields: [{ key: 'text', label: '할 일', value: it.text, full: true }],
         confirmText: '저장',
       });

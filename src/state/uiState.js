@@ -14,6 +14,8 @@ export const ui = {
   viewMonth: firstOfMonth(),      /* 홈 캘린더가 보여 주는 달 */
   finMonth: firstOfMonth(),       /* 가계부가 보여 주는 달 */
   finSel: todayISO(),             /* 가계부에서 고른 날짜 */
+  studyMonth: firstOfMonth(),     /* STUDY 캘린더가 보여 주는 달 */
+  studySel: todayISO(),           /* STUDY 캘린더에서 고른 날짜 */
   calxMonth: firstOfMonth(),      /* 큰 캘린더가 보여 주는 달 */
   calxSel: null,                  /* 큰 캘린더에서 고른 날짜 */
   calxReturn: false,              /* 날짜 상세를 닫으면 큰 캘린더로 돌아가기 */
