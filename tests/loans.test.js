@@ -30,6 +30,22 @@ function ok(cond, name, extra) {
   w.TextDecoder = TextDecoder;
   w.fetch = () => Promise.reject(new Error('no network in test'));
   w.scrollTo = () => {};
+  /* 나머지 테스트와 같은 날짜(2026-11-26)로 '오늘'을 고정해 월 이동이 흔들리지 않게 */
+  const RealDate = w.Date;
+  const FIX_Y = 2026, FIX_M = 10, FIX_D = 26;
+  class FixedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) {
+        const r = new RealDate();
+        super(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds());
+      } else super(...args);
+    }
+    static now() {
+      const r = new RealDate();
+      return new RealDate(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds()).getTime();
+    }
+  }
+  w.Date = FixedDate;
   w.eval(app);
   await new Promise(r => setTimeout(r, 80));
 

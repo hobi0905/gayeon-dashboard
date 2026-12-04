@@ -26,6 +26,22 @@ const ok = (cond, name, extra) => {
   w.TextEncoder = TextEncoder; w.TextDecoder = TextDecoder;
   w.fetch = () => Promise.reject(new Error('no network in test'));
   w.scrollTo = () => {};
+  /* 나머지 테스트와 같은 날짜(2026-11-26)로 '오늘'을 고정해 월 이동이 흔들리지 않게 */
+  const RealDate = w.Date;
+  const FIX_Y = 2026, FIX_M = 10, FIX_D = 26;
+  class FixedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) {
+        const r = new RealDate();
+        super(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds());
+      } else super(...args);
+    }
+    static now() {
+      const r = new RealDate();
+      return new RealDate(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds()).getTime();
+    }
+  }
+  w.Date = FixedDate;
   w.eval(app);
   await new Promise(r => setTimeout(r, 80));
 
@@ -166,7 +182,8 @@ const ok = (cond, name, extra) => {
   /* ───────────── 6. 날짜 상세 모달 · 수정 모달 ───────────── */
   console.log('▸ 날짜 상세 · 수정 모달');
   const todayCell = $(`.fcal-day[data-date="${GD.state.finance.expenses[0].date}"]`);
-  click($('.fcal-day[data-date="2026-11-28"]') || todayCell);
+  /* 방금 저장한 내역이 실제로 들어간 날짜의 칸을 연다 */
+  click($(`.fcal-day[data-date="${petEntry.date}"]`) || todayCell);
   const dayForm = () => $('#modalBody [data-form="expense"]');
   ok(!!dayForm() && catVals(dayForm()).includes('반려동물'), '날짜 상세 폼에도 새 카테고리');
   ok(catVals(dayForm()).includes('여행·숙박'), '날짜 상세 폼에도 확장 카테고리');

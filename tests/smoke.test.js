@@ -29,6 +29,23 @@ async function makeDom() {
   w.TextDecoder = TextDecoder;
   w.fetch = () => Promise.reject(new Error('no network in test'));
   w.scrollTo = () => {};
+  /* 테스트는 2026년 11월 기준으로 쓰여 있어, 날짜가 바뀌어도 같은 화면을 보도록
+     '오늘'을 2026-11-26로 고정한다 (시·분은 실제 시간 그대로 → 시계 테스트 유지) */
+  const RealDate = w.Date;
+  const FIX_Y = 2026, FIX_M = 10, FIX_D = 26;
+  class FixedDate extends RealDate {
+    constructor(...args) {
+      if (args.length === 0) {
+        const r = new RealDate();
+        super(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds());
+      } else super(...args);
+    }
+    static now() {
+      const r = new RealDate();
+      return new RealDate(FIX_Y, FIX_M, FIX_D, r.getHours(), r.getMinutes(), r.getSeconds(), r.getMilliseconds()).getTime();
+    }
+  }
+  w.Date = FixedDate;
   w.eval(app);
   // jsdom은 DOMContentLoaded를 다음 tick에 보낸다 → 부팅을 기다린다
   return new Promise(res => setTimeout(() => res(w), 60));
@@ -42,6 +59,29 @@ const submit = form => form.dispatchEvent(new w.Event('submit', { bubbles: true,
 const tick = () => new Promise(r => setTimeout(r, 0));
 const fld = (form, name) => form.querySelector(`[name="${name}"]`);
 const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
+/* 가계부 모달은 오늘 날짜의 달로 열리므로, 날짜가 바뀌어도 테스트가 같은 달을 보도록 맞춘다 */
+const finLabelYM = () => {
+  const m = ($('#finMonthLabel').textContent || '').match(/(\d{4})년 (\d{1,2})월/);
+  return m ? [Number(m[1]), Number(m[2])] : [0, 0];
+};
+const gotoFinMonth = (y, m) => {
+  for (let i = 0; i < 48; i++) {
+    const [cy, cm] = finLabelYM();
+    if (cy === y && cm === m) return;
+    const diff = (y * 12 + m) - (cy * 12 + cm);
+    click($(`[data-act="${diff > 0 ? 'fin-next' : 'fin-prev'}"]`));
+  }
+};
+/* 홈 캘린더도 오늘 날짜의 달로 그려지므로 원하는 날짜가 보일 때까지 이동 */
+const gotoHomeCalendar = dateStr => {
+  for (let i = 0; i < 48; i++) {
+    const cells = $$('.cal-cell').filter(c => c.dataset.date);
+    if (cells.some(c => c.dataset.date === dateStr)) return;
+    const first = cells.length ? cells[0].dataset.date : dateStr;
+    const diff = (Number(dateStr.slice(0, 4)) * 12 + Number(dateStr.slice(5, 7))) - (Number(first.slice(0, 4)) * 12 + Number(first.slice(5, 7)));
+    click($(`[data-act="${diff > 0 ? 'cal-next' : 'cal-prev'}"]`));
+  }
+};
 
 (async () => {
   dom = await makeDom();
@@ -95,10 +135,10 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
   const pad = n => String(n).padStart(2, '0');
   const isoD = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const wxFixture = () => {
-    const now = new Date();
-    const base = new Date(now); base.setHours(0, 0, 0, 0);
-    const dates = Array.from({ length: 10 }, (_, i) => { const d = new Date(base); d.setDate(d.getDate() + i); return isoD(d); });
-    const h0 = new Date(now); h0.setMinutes(0, 0, 0);
+    const now = new w.Date();
+    const base = new w.Date(now); base.setHours(0, 0, 0, 0);
+    const dates = Array.from({ length: 10 }, (_, i) => { const d = new w.Date(base); d.setDate(d.getDate() + i); return isoD(d); });
+    const h0 = new w.Date(now); h0.setMinutes(0, 0, 0);
     const hours = Array.from({ length: 30 }, (_, i) => { const d = new Date(h0.getTime() + i * 3600000); return `${isoD(d)}T${pad(d.getHours())}:00`; });
     return {
       current: { temperature_2m: 8.4, apparent_temperature: 5.1, relative_humidity_2m: 63, weather_code: 3, wind_speed_10m: 12.3 },
@@ -276,8 +316,8 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
   console.log('▸ 가계부 캘린더 예정 금액');
   click($('[data-act="modal-close"]'));
   click($('[data-act="open-finance"]'));
-  // 12월로 이동
-  click($('[data-act="fin-next"]'));
+  // 12월로 이동 (오늘 날짜와 무관하게 2026년 12월 기준으로 확인)
+  gotoFinMonth(2026, 12);
   const fcell = $$('.fcal-day').find(c => c.dataset.date === '2026-12-01');
   ok(!!fcell && fcell.textContent.includes('59,000'), 'Wishlist 구매예정 → 가계부 12/1 예정 금액', fcell && fcell.textContent);
   const fcell28 = $$('.fcal-day').find(c => c.dataset.date === '2026-12-28');
@@ -289,6 +329,9 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
   ok(!!fcell28 && /-9,900/.test(calText(fcell28)) && !/\+9,900/.test(calText(fcell28)), '가계부 달력 정기구독이 −9,900', calText(fcell28));
   const plSpan = $('.fcal-day[data-date="2026-12-01"] .pl');
   ok(!!plSpan && plSpan.textContent.trim().startsWith('-'), '가계부 달력 예정 금액은 마이너스로 시작', plSpan && plSpan.textContent);
+  const subPlanRow0 = $$('#modalBody .drow').find(r => calText(r).includes('테스트 구독'));
+  ok(!!subPlanRow0, '정기구독이 결제일(28일) 예정으로 잡힘');
+  click($('.fcal-day[data-date="2026-12-28"]'));
   const subPlanRow = $$('#modalBody .drow').find(r => calText(r).includes('테스트 구독'));
   ok(!!subPlanRow && /−₩9,900/.test(calText(subPlanRow)), '가계부 날짜 패널 정기구독 행 −₩9,900', calText(subPlanRow));
   ok(!!subPlanRow && !!subPlanRow.querySelector('.dday-pill.plan'), '예정 금액 알약은 .plan 클래스(예정 색)', subPlanRow && subPlanRow.querySelector('.dday-pill').className);
@@ -398,7 +441,7 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
 
   console.log('▸ 메인 캘린더 수입·지출 구분');
   click($('[data-act="modal-close"]'));
-  click($('[data-act="cal-next"]'));
+  gotoHomeCalendar('2026-12-01');
   const mainDec1 = $$('.cal-cell').find(c => c.dataset.date === '2026-12-01');
   ok(!!mainDec1.querySelector('.cal-income') && mainDec1.querySelector('.cal-income').textContent.includes('620,000'), '메인 캘린더 수입 +₩ 표시', mainDec1.textContent);
   ok(!!mainDec1.querySelector('.cal-spend') && mainDec1.querySelector('.cal-spend').textContent.includes('8,500'), '메인 캘린더 지출 −₩ 표시', mainDec1.textContent);
@@ -670,10 +713,10 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
   click(dupRow().querySelector('[data-act="diary-edit"]'));
   await tick();
   tp = doc.querySelector('.prompt');
-  fld(tp, 'date').value = isoD(new Date());
+  fld(tp, 'date').value = isoD(new w.Date());
   click(tp.querySelector('[data-x="ok"]'));
   await tick();
-  ok(w.__GD.state.memo.diary.filter(d => d.date === isoD(new Date())).length === 1, '이미 일기가 있는 날짜로는 옮기지 않음');
+  ok(w.__GD.state.memo.diary.filter(d => d.date === isoD(new w.Date())).length === 1, '이미 일기가 있는 날짜로는 옮기지 않음');
   ok(($('#toast').textContent || '').includes('이미 한줄일기'), '이미 일기가 있으면 안내', $('#toast').textContent);
 
   console.log('▸ 수정 기능 — 습관·루틴');
@@ -738,7 +781,7 @@ const wonNum = n => Number(n || 0).toLocaleString('ko-KR');
   ok(/\.habit-grid \.hn \.hx,\.habit-grid \.hn \.he\{[^}]*opacity:0/.test(css), '습관 수정·삭제 버튼 스타일');
   ok(/\.note-card \.ntag\{/.test(css), '메모 태그 스타일');
   const html2 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(/styles\.css\?v=34/.test(html2) && /app\.js\?v=28/.test(html2), '캐시 버스터 올림', (html2.match(/\?v=\d+/g) || []).join(','));
+  ok(/styles\.css\?v=35/.test(html2) && /app\.js\?v=29/.test(html2), '캐시 버스터 올림', (html2.match(/\?v=\d+/g) || []).join(','));
 
   console.log('▸ 홈 이달의 목표 연동');
   click($('[data-act="modal-close"]'));
