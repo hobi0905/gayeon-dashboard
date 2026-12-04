@@ -90,11 +90,13 @@ async function makeDom(prepare) {
   ok($('#paX-cat').textContent === '30%' && $('#paY-cat').textContent === '25%', '위치 값 표시', `${$('#paX-cat').textContent} ${$('#paY-cat').textContent}`);
 
   console.log('▸ 저장 — 손을 떼면 state·localStorage에 저장');
+  const catSliderNode = catYq;
   change(catYq);
   await tick();
   const saved = JSON.parse(w.localStorage.getItem('gayeon_dashboard_v3') || '{}');
   ok(saved.imgAdjust && saved.imgAdjust.cat && saved.imgAdjust.cat.zoom === 150 && saved.imgAdjust.cat.x === 30 && saved.imgAdjust.cat.y === 25,
     '고양이 조정값이 저장됨', JSON.stringify(saved.imgAdjust));
+  ok($('#modalBody [data-adjust="cat"][data-axis="y"]') === catSliderNode, '손을 떼도 모달을 다시 그리지 않아 슬라이더가 그대로(드래그 끊김 없음)');
 
   console.log('▸ 커버·프로필도 각각 따로 조절');
   input($('#modalBody [data-adjust="cover"][data-axis="y"]'), 70);
@@ -143,6 +145,7 @@ async function makeDom(prepare) {
   ok(/\.avatar\{[^}]*object-position:var\(--ix/.test(css), '프로필 사진: 위치 변수');
   ok(/\.avatar-frame\{[^}]*overflow:hidden/.test(css), '프로필 프레임이 확대분을 잘라 테두리는 그대로');
   ok(/\.cover img\{object-position:var\(--ix,78%\)/.test(css), '폰 폭 기본 구도(78%)도 fallback으로 유지');
+  ok(/\.pa-row input\[type="range"\]::-webkit-slider-runnable-track\{[^}]*background:#e7f1f9/.test(css), '슬라이더 트랙을 테마 밝은 색으로 직접 칠함');
 
   console.log('\n──────────────────────────────');
   console.log(results.join('\n'));

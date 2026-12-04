@@ -781,7 +781,7 @@ const gotoHomeCalendar = dateStr => {
   ok(/\.habit-grid \.hn \.hx,\.habit-grid \.hn \.he\{[^}]*opacity:0/.test(css), '습관 수정·삭제 버튼 스타일');
   ok(/\.note-card \.ntag\{/.test(css), '메모 태그 스타일');
   const html2 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(/styles\.css\?v=35/.test(html2) && /app\.js\?v=29/.test(html2), '캐시 버스터 올림', (html2.match(/\?v=\d+/g) || []).join(','));
+  ok(/styles\.css\?v=36/.test(html2) && /app\.js\?v=30/.test(html2), '캐시 버스터 올림', (html2.match(/\?v=\d+/g) || []).join(','));
 
   console.log('▸ 홈 이달의 목표 연동');
   click($('[data-act="modal-close"]'));
