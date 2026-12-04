@@ -782,8 +782,9 @@ const gotoHomeCalendar = dateStr => {
   ok(/\.habit-grid \.hn \.hx,\.habit-grid \.hn \.he\{[^}]*opacity:0/.test(css), '습관 수정·삭제 버튼 스타일');
   ok(/\.note-card \.ntag\{/.test(css), '메모 태그 스타일');
   const html2 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
-  ok(/styles\/base\.css\?v=37/.test(html2) && /styles\/modals\.css\?v=37/.test(html2) && /styles\/themes\.css\?v=37/.test(html2)
-    && /src\/main\.js\?v=37/.test(html2), '캐시 버스터 올림 (스타일 3장 + 모듈 진입점)', (html2.match(/\?v=\d+/g) || []).join(','));
+  /* 버전 숫자는 올릴 때마다 바뀌므로, 네 곳(스타일 3장 + 모듈 진입점)이 같은 버전인지만 본다 */
+  const vers = (html2.match(/\?v=(\d+)/g) || []).map(s => Number(s.replace('?v=', '')));
+  ok(vers.length === 4 && vers.every(v => v === vers[0]) && vers[0] >= 37, '캐시 버스터 올림 (스타일 3장 + 모듈 진입점)', (html2.match(/\?v=\d+/g) || []).join(','));
 
   console.log('▸ 홈 이달의 목표 연동');
   click($('[data-act="modal-close"]'));

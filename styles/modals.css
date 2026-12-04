@@ -185,6 +185,7 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
   text-align:left;overflow:hidden;transition:background .15s,border-color .15s,transform .15s,box-shadow .15s;
 }
 .stud-cell.out{background:none;border:none;pointer-events:none;}
+.stud-top{display:flex;align-items:center;gap:4px;width:100%;min-width:0;line-height:1.25;}
 .stud-cell:hover{background:#f6fbff;border-color:#d9eaf7;transform:translateY(-1px);}
 .stud-cell.sun .stud-dnum{color:#d99aa7;}
 .stud-cell.sat .stud-dnum{color:#8fb4d4;}
@@ -192,12 +193,12 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 .stud-cell.sel{border-color:#8fb9d9;box-shadow:0 0 0 2px #e3f1fd inset;}
 .stud-cell.has-goal{background:#fbfdff;}
 .stud-cell.all-done{background:#f2f9f4;border-color:#dbeee1;}
-.stud-dnum{font-family:var(--font-num);font-weight:600;font-size:12px;color:#5a7183;line-height:1.25;}
+.stud-dnum{font-family:var(--font-num);font-weight:600;font-size:12px;color:#5a7183;line-height:1.25;flex:0 0 auto;}
 .stud-cell.today .stud-dnum{color:#4d7fa3;}
 .stud-exam{
-  max-width:100%;font-size:9.5px;line-height:1.35;padding:1px 5px;border-radius:6px;
+  flex:0 1 auto;min-width:0;max-width:100%;font-size:9.5px;line-height:1.35;padding:1px 4px;border-radius:5px;
   background:#e0eefb;color:#5a86a8;font-weight:600;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;align-self:stretch;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .stud-prog{font-family:var(--font-num);font-size:10.5px;font-weight:600;color:#93b0c6;margin-top:auto;line-height:1.3;letter-spacing:.01em;}
 .stud-cell.all-done .stud-prog{color:#5f9b7d;}

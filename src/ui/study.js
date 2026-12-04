@@ -90,8 +90,7 @@ function studyCellHtml(d) {
     exams.length ? 'exam-day' : ''].filter(Boolean).join(' ');
   const label = `${fmtDateKo(ds)}${p.total ? ` · ${p.done}/${p.total}` : ''}${exams.length ? ` · ${exams.map(x => x.name).join(', ')}` : ''}`;
   return `<button class="${cls}" data-act="stud-day" data-date="${ds}" aria-label="${esc(label)}">
-    <span class="stud-dnum">${d.getDate()}</span>
-    ${exams.length ? `<span class="stud-exam" title="${esc(exams.map(x => x.name).join(', '))}">${esc(exams[0].name)}</span>` : ''}
+    <span class="stud-top"><span class="stud-dnum">${d.getDate()}</span>${exams.length ? `<span class="stud-exam" title="${esc(exams.map(x => x.name).join(', '))}">${esc(exams[0].name)}</span>` : ''}</span>
     ${p.total ? `<span class="stud-prog">${p.done === p.total ? '✓ ' : ''}${p.done}/${p.total}</span>` : ''}
   </button>`;
 }
