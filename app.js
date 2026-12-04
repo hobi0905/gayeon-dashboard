@@ -314,6 +314,7 @@ function normalize(s) {
   out.sync = Object.assign({ code: DEFAULT_CODE, enabled: true }, s.sync || {});
   out.meta = Object.assign({ pristine: false }, s.meta || {});
   out.theme = THEMES[s.theme] ? s.theme : DEFAULT_THEME;
+  out.imgAdjust = normalizeImgAdjust(s.imgAdjust);
   out.v = 3;
   purgeRetiredSeeds(out);
   return out;
@@ -360,11 +361,98 @@ function renderAll() {
   renderModal();
 }
 
+/* ───────────── 사진 크기·위치 (확대 · 좌우 · 위아래) ─────────────
+   state.imgAdjust = { cover|cat|avatar: { x: 0~100, y: 0~100, zoom: 100~200 } }
+   값이 없으면 지금까지의 CSS 기본 구도(object-position) 그대로라 예전 저장값·클라우드 값도 안전하다. */
+const IMG_ADJUST_KINDS = {
+  cover: { label: '🖼 상단 커버', x: 50, y: 42, frame: 'wide' },
+  cat: { label: '🐱 고양이 카드', x: 50, y: 50, frame: 'arch' },
+  avatar: { label: '🐾 프로필 사진', x: 50, y: 50, frame: 'round' },
+};
+function clampRange(v, lo, hi, dflt) {
+  if (v === null || v === undefined || v === '') return dflt;
+  const n = Number(v);
+  if (!Number.isFinite(n)) return dflt;
+  return Math.min(hi, Math.max(lo, Math.round(n)));
+}
+function normalizeImgAdjust(raw) {
+  if (!raw || typeof raw !== 'object') return null;
+  const out = {};
+  Object.keys(IMG_ADJUST_KINDS).forEach(kind => {
+    const a = raw[kind];
+    if (!a || typeof a !== 'object') return;
+    out[kind] = {
+      x: clampRange(a.x, 0, 100, IMG_ADJUST_KINDS[kind].x),
+      y: clampRange(a.y, 0, 100, IMG_ADJUST_KINDS[kind].y),
+      zoom: clampRange(a.zoom, 100, 200, 100),
+    };
+  });
+  return Object.keys(out).length ? out : null;
+}
+function imgAdjustOf(kind) {
+  return (state.imgAdjust && state.imgAdjust[kind]) || null;
+}
+function imgAdjustValue(kind, axis) {
+  const a = imgAdjustOf(kind);
+  if (a && a[axis] != null) return a[axis];
+  return axis === 'zoom' ? 100 : IMG_ADJUST_KINDS[kind][axis];
+}
+/* 실제 사진·미리보기에 바로 적용 — 값이 없으면 CSS 기본값으로 돌려놓는다 */
+function applyImgAdjust(el, kind) {
+  if (!el || !el.style) return;
+  const a = imgAdjustOf(kind);
+  if (!a) { ['--ix', '--iy', '--izoom'].forEach(p => el.style.removeProperty(p)); return; }
+  el.style.setProperty('--ix', `${a.x}%`);
+  el.style.setProperty('--iy', `${a.y}%`);
+  el.style.setProperty('--izoom', String(a.zoom / 100));
+}
+function setImgAdjust(kind, axis, value) {
+  const meta = IMG_ADJUST_KINDS[kind];
+  if (!meta) return null;
+  const a = Object.assign({ x: meta.x, y: meta.y, zoom: 100 }, imgAdjustOf(kind) || {});
+  a[axis] = axis === 'zoom' ? clampRange(value, 100, 200, 100) : clampRange(value, 0, 100, a[axis]);
+  if (!state.imgAdjust) state.imgAdjust = {};
+  state.imgAdjust[kind] = a;
+  return a;
+}
+function clearImgAdjust(kind) {
+  if (!state.imgAdjust || !state.imgAdjust[kind]) return;
+  delete state.imgAdjust[kind];
+  if (!Object.keys(state.imgAdjust).length) state.imgAdjust = null;
+}
+function imgAdjustStyle(kind) {
+  const a = imgAdjustOf(kind);
+  return a ? ` style="--ix:${a.x}%;--iy:${a.y}%;--izoom:${(a.zoom / 100).toFixed(2)}"` : '';
+}
+function imgAdjustSrc(kind) {
+  const t = themeOf(state);
+  if (kind === 'cover') return state.cover || themeCover(t);
+  if (kind === 'cat') return state.cat || (THEMES[t] || THEMES.sky).cat;
+  return state.avatar || DEFAULT_AVATAR;
+}
+function photoAdjustPanel(kind) {
+  const meta = IMG_ADJUST_KINDS[kind];
+  const zoom = imgAdjustValue(kind, 'zoom'), x = imgAdjustValue(kind, 'x'), y = imgAdjustValue(kind, 'y');
+  const row = (axis, label, min, max, val, unit) => `<label class="pa-row"><span>${label}</span><input type="range" min="${min}" max="${max}" step="1" value="${val}" data-adjust="${kind}" data-axis="${axis}" aria-label="${meta.label} ${label}"><em id="pa${axis === 'zoom' ? 'Zoom' : axis === 'x' ? 'X' : 'Y'}-${kind}">${val}${unit}</em></label>`;
+  return `<div class="pa-panel">
+    <div class="pa-prev ${meta.frame}"><img id="paPv-${kind}" src="${esc(imgAdjustSrc(kind))}" alt="${esc(meta.label)}"${imgAdjustStyle(kind)}></div>
+    <div class="pa-ctrl">
+      <div class="pa-head"><b>${meta.label}</b><span class="pa-state" id="paState-${kind}">${imgAdjustOf(kind) ? '조정됨' : '기본값'}</span></div>
+      ${row('zoom', '크기', 100, 200, zoom, '%')}
+      ${row('x', '좌우', 0, 100, x, '%')}
+      ${row('y', '위아래', 0, 100, y, '%')}
+      <div class="pa-foot"><span class="hint">얼굴이 잘리면 크기를 키우고 위치를 옮겨 보세요 · 100%는 원래 크기</span><button class="btn tiny flat" data-act="img-reset" data-kind="${kind}">기본값으로</button></div>
+    </div>
+  </div>`;
+}
+
 function renderHero() {
   applyTheme();
-  $('#coverImg').src = state.cover || themeCover(themeOf(state));
-  $('#catImg').src = state.cat || (THEMES[themeOf(state)] || THEMES.sky).cat;
-  const av = $('#avatarImg'); if (av) av.src = state.avatar || DEFAULT_AVATAR;
+  const cov = $('#coverImg');
+  if (cov) { cov.src = state.cover || themeCover(themeOf(state)); applyImgAdjust(cov, 'cover'); }
+  const catImg = $('#catImg');
+  if (catImg) { catImg.src = state.cat || (THEMES[themeOf(state)] || THEMES.sky).cat; applyImgAdjust(catImg, 'cat'); }
+  const av = $('#avatarImg'); if (av) { av.src = state.avatar || DEFAULT_AVATAR; applyImgAdjust(av, 'avatar'); }
   const t = $('#pageTitle'); if (document.activeElement !== t) t.textContent = state.title || 'My Dashboard';
   const q = $('#quoteText'); if (document.activeElement !== q) q.textContent = state.quote || '';
   const now = new Date();
@@ -999,6 +1087,18 @@ function carryoverOn(dateStr) {
   const dt = parseISO(s);
   return carryoverAmount(dt.getFullYear(), dt.getMonth() + 1);
 }
+/* 전달 잔액 ON/OFF — 가계부 안에서만 보이는 보기 옵션이라 클라우드 state가 아니라
+   기기 localStorage에만 저장한다(기본 ON · 기존 누적 금액 보기 그대로). */
+const CARRY_PREF_KEY = 'gayeon_carry_on';
+function carryShown() {
+  try { return localStorage.getItem(CARRY_PREF_KEY) !== '0'; } catch (e) { return true; }
+}
+function setCarryShown(on) {
+  try { localStorage.setItem(CARRY_PREF_KEY, on ? '1' : '0'); } catch (e) {}
+}
+/* 가계부 모달용 — 토글 OFF면 이월을 0/null로 감춘다(홈 캘린더·날짜 모달은 그대로 이월 표시) */
+const finCarryOn = dateStr => (carryShown() ? carryoverOn(dateStr) : 0);
+const finCarryItem = (y, m) => (carryShown() ? carryoverItem(y, m) : null);
 /* 이 달 1일에 얹히는 잔액 행 — 이월이 없으면 null */
 function carryoverItem(y, m) {
   const amount = carryoverAmount(y, m);
@@ -1300,13 +1400,14 @@ const dayOptions = (sel) => Array.from({ length: 31 }, (_, i) => `<option value=
 function financeStats() {
   const y = finMonth.getFullYear(), m = finMonth.getMonth() + 1;
   const flow = monthFlow(y, m);
-  const carry = carryoverAmount(y, m);
+  const carryRaw = carryoverAmount(y, m);
+  const carry = carryShown() ? carryRaw : 0;
   const income = flow.income + carry;
   /* 이번 달 대출 납부(15일) — 예정에 포함되어 있지만 따로 보여준다 */
   const loan = loanMonthTotal(monthPrefix(y, m));
   return {
     income, spent: flow.spent, saved: flow.saved, planned: flow.planned, loan,
-    spendTotal: flow.spendTotal, carry,
+    spendTotal: flow.spendTotal, carry, carryRaw, carryShown: carryShown(),
     /* 수입 − 이번 달 지출(예정·대출 포함) − 이번 달 저축·투자 */
     balance: income - flow.spendTotal - flow.saved,
   };
@@ -1319,7 +1420,7 @@ function financeCalendar() {
   const cells = monthCells(y, m).map(d => {
     if (!d) return '<span></span>';
     const ds = isoOf(d);
-    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = carryoverOn(ds);
+    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = finCarryOn(ds);
     const cls = ['fcal-day', ds === tISO ? 'today' : '', ds === finSel ? 'sel' : ''].join(' ');
     return `<button class="${cls}" data-act="fin-day" data-date="${ds}">
       <span class="dn">${d.getDate()}</span>
@@ -1337,11 +1438,13 @@ function finDayPanel() {
   const ds = finSel || todayISO();
   const entries = entriesOn(ds).sort((a, b) => (a.id > b.id ? 1 : -1));
   const plans = plannedOn(ds);
-  const inc = incomeOn(ds), spent = spentOn(ds), saved = savedOn(ds), carry = carryoverOn(ds);
+  const inc = incomeOn(ds), spent = spentOn(ds), saved = savedOn(ds), carry = finCarryOn(ds);
+  const rawCarry = carryoverOn(ds);
   const head = [`수입 ₩${won(inc)}`, `지출 ₩${won(spent)}`];
   if (saved) head.push(`저축 ↗₩${won(saved)}`);
   if (plans.length) head.push(`예정 −₩${won(plannedSum(ds))}`);
   if (carry) head.unshift(`잔액 ${carry > 0 ? '＋' : '−'}₩${won(Math.abs(carry))}`);
+  if (!carry && rawCarry) head.unshift(`전달 잔액 ${rawCarry > 0 ? '＋' : '−'}₩${won(Math.abs(rawCarry))} 제외`);
   return `<div class="sec-card">
     <div class="sec-head" style="margin:0">
       <h3><span class="em">🧾</span>${fmtDateKo(ds)}</h3>
@@ -1369,6 +1472,22 @@ function finDayPanel() {
   </div>`;
 }
 
+/* 이번 달 수입 카드 바로 밑 — 전달 잔액(지난달 이월) 포함/제외 토글 */
+function carryToggleHtml(st) {
+  const on = !!st.carryShown;
+  const raw = Number(st.carryRaw) || 0;
+  const note = on
+    ? (raw ? `지난달 이월 ${raw > 0 ? '＋' : '−'}₩${won(Math.abs(raw))} 포함` : '이월된 잔액 없음 · 이번 달 수입 그대로')
+    : '이번 달 순수 금액만 보는 중';
+  return `<button class="carry-bar ${on ? 'on' : ''}" data-act="carry-toggle" role="switch" aria-checked="${on}" title="전달 잔액(지난달 이월) 포함 여부">
+    <span class="carry-main">
+      <span class="carry-k"><span class="carry-em">💼</span>전달 잔액 <b class="carry-flag">${on ? 'ON' : 'OFF'}</b></span>
+      <span class="carry-note">${note}</span>
+    </span>
+    <span class="switch ${on ? 'on' : ''}" aria-hidden="true"></span>
+  </button>`;
+}
+
 function renderFinanceModal() {
   const st = financeStats();
   const subs = state.finance.subs;
@@ -1381,7 +1500,9 @@ function renderFinanceModal() {
     <div class="stat-row money">
       <button class="stat income stat-btn" data-act="fin-detail" data-kind="income" title="이번 달 수입 상세 · 카테고리 비율">
         <div class="k">이번 달 수입<span class="stat-go">상세 ›</span></div><div class="v">${st.income < 0 ? '−' : '＋'}₩${won(Math.abs(st.income))}</div>
-        ${st.carry ? `<div class="stat-sub">전달 잔액 ${st.carry > 0 ? '＋' : '−'}₩${won(Math.abs(st.carry))} 포함</div>` : ''}
+        ${st.carryShown && st.carry
+        ? `<div class="stat-sub">전달 잔액 ${st.carry > 0 ? '＋' : '−'}₩${won(Math.abs(st.carry))} 포함</div>`
+        : (!st.carryShown ? `<div class="stat-sub">전달 잔액 제외</div>` : '')}
       </button>
       <button class="stat spend stat-btn" data-act="fin-detail" data-kind="spend" title="이번 달 지출 상세 · 정기구독·구매예정·대출 포함">
         <div class="k">이번 달 지출<span class="stat-go">상세 ›</span></div><div class="v">−₩${won(st.spendTotal)}</div>
@@ -1393,6 +1514,7 @@ function renderFinanceModal() {
       </button>
       <div class="stat balance ${st.balance < 0 ? 'neg' : ''}"><div class="k">수입 - 지출 - 투자</div><div class="v">${st.balance < 0 ? '−' : ''}₩${won(Math.abs(st.balance))}</div></div>
     </div>
+    ${carryToggleHtml(st)}
     <div class="fin-subs-line">🔁 활성 구독 ₩${won(monthlySubs)}<small> /월</small>${yearlySubs ? ` · 연 ₩${won(yearlySubs)}` : ''}</div>
 
     <section class="sec">
@@ -1406,7 +1528,7 @@ function renderFinanceModal() {
       </div>
       <div class="sec-card">
         <div class="cal-title" id="finMonthLabel" style="font-size:13px;color:#8ba3b5;font-family:var(--font-num);margin-bottom:2px">
-          ${finMonth.getFullYear()}년 ${finMonth.getMonth() + 1}월 · ${themeOf(state) === 'xmas' ? '빨간=지출 · 초록=수입 · 금색=예정 · ↗저축 · 잔액=이월' : '파란=지출 · 초록=수입 · 주황=예정 · ↗저축 · 잔액=이월'}
+          ${finMonth.getFullYear()}년 ${finMonth.getMonth() + 1}월 · ${themeOf(state) === 'xmas' ? '빨간=지출 · 초록=수입 · 금색=예정 · ↗저축 · ' : '파란=지출 · 초록=수입 · 주황=예정 · ↗저축 · '}${st.carryShown ? '잔액=이월' : '잔액 OFF'}
         </div>
         ${financeCalendar()}
       </div>
@@ -1635,7 +1757,7 @@ function compactWon(n) {
 }
 
 /* 그 달의 상세 내역
-   · 수입  = 실제 수입 + 1일 '잔액' 이월
+   · 수입  = 실제 수입 + 1일 '잔액' 이월(전달 잔액 ON일 때만)
    · 지출  = 실제 지출 + 정기구독·구매예정(예정 포함)
    · 저축  = 저축·투자 내역만 */
 function financeMonthItems(kind) {
@@ -1660,7 +1782,7 @@ function financeMonthItems(kind) {
   const rows = state.finance.expenses
     .filter(e => e && String(e.date || '').startsWith(prefix) && isIncome(e))
     .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e) }));
-  const carry = carryoverItem(y, m);
+  const carry = finCarryItem(y, m);
   if (carry) rows.push(carry);
   return rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id || '').localeCompare(String(b.id || '')));
 }
@@ -1745,6 +1867,7 @@ function renderFinanceDetailModal(kind) {
   if (items.some(i => i.planned && !i.loan)) notes.push('정기구독·구매예정 포함');
   if (items.some(i => i.loan)) notes.push('대출 상환 포함(15일 자동)');
   if (items.some(i => i.carry)) notes.push('잔액 이월 포함');
+  if (key === 'income' && !carryShown() && carryoverAmount(y, m)) notes.push('전달 잔액 제외');
   const rowsHtml = items.length
     ? `<div class="fd-list">${items.map(i => {
       const neg = i.carry && Number(i.amount) < 0;
@@ -2008,7 +2131,7 @@ function renderSettingsModal() {
       <div class="set-card">
         <h4>🐾 프로필 사진</h4>
         <div class="avatar-preview">
-          <img class="avatar big" id="avatarPreview" src="${esc(state.avatar || DEFAULT_AVATAR)}" alt="프로필">
+          <span class="avatar-frame big"><img class="avatar" id="avatarPreview" src="${esc(state.avatar || DEFAULT_AVATAR)}" alt="프로필"${imgAdjustStyle('avatar')}></span>
           <div class="hint">상단 제목 옆에 보이는 동그란 사진이에요. 하치와레 고양이가 기본값!</div>
         </div>
         <div class="add-form btn-row">
@@ -2017,6 +2140,15 @@ function renderSettingsModal() {
         </div>
       </div>
     </div>
+
+    <section class="sec">
+      <div class="sec-head"><h3><span class="em">🔍</span>사진 크기·위치</h3><span class="sec-note">고양이 얼굴이 잘리지 않게 맞춰보세요</span></div>
+      <div class="sec-card pa-card">
+        ${photoAdjustPanel('cover')}
+        ${photoAdjustPanel('cat')}
+        ${photoAdjustPanel('avatar')}
+      </div>
+    </section>
 
     <section class="sec">
       <div class="sec-head"><h3><span class="em">✍️</span>제목 · 인용구</h3></div>
@@ -2457,6 +2589,27 @@ document.addEventListener('change', ev => {
   s.classList.toggle('is-empty', !(i && i.value));
 }, true);
 
+/* 사진 크기·위치 슬라이더 — 움직이는 동안은 화면에만 바로 반영하고,
+   손을 떼면(change) 저장·동기화해서 모달이 다시 그려져도 슬라이더가 튀지 않게 한다 */
+document.addEventListener('input', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-adjust]');
+  if (!t) return;
+  const kind = t.dataset.adjust, axis = t.dataset.axis;
+  const a = setImgAdjust(kind, axis, t.value);
+  if (!a) return;
+  applyImgAdjust(document.getElementById(`paPv-${kind}`), kind);
+  applyImgAdjust(kind === 'cover' ? $('#coverImg') : kind === 'cat' ? $('#catImg') : $('#avatarImg'), kind);
+  const txt = document.getElementById(`pa${axis === 'zoom' ? 'Zoom' : axis === 'x' ? 'X' : 'Y'}-${kind}`);
+  if (txt) txt.textContent = `${a[axis]}%`;
+  const st = document.getElementById(`paState-${kind}`);
+  if (st) st.textContent = '조정됨';
+});
+document.addEventListener('change', ev => {
+  const t = ev.target.closest && ev.target.closest('[data-adjust]');
+  if (!t) return;
+  commit();
+}, true);
+
 /* ───────────── click actions ───────────── */
 document.addEventListener('click', async ev => {
   const t = ev.target.closest('[data-act]');
@@ -2493,6 +2646,7 @@ document.addEventListener('click', async ev => {
     case 'fin-next': finMonth.setMonth(finMonth.getMonth() + 1); renderFinanceModalAndKeep(); break;
     case 'fin-today': finMonth = new Date(); finMonth.setDate(1); renderFinanceModalAndKeep(); break;
     case 'fin-day': finSel = t.dataset.date; renderFinanceModalAndKeep(); break;
+    case 'carry-toggle': setCarryShown(!carryShown()); renderFinanceModalAndKeep(); break;
     case 'fin-detail': finDetailReturn = true; openModal('fin-detail', t.dataset.kind); break;
 
     /* todo */
@@ -2885,9 +3039,10 @@ document.addEventListener('click', async ev => {
     case 'pick-cover': $('#coverFile').click(); break;
     case 'pick-cat': $('#catFile').click(); break;
     case 'pick-avatar': $('#avatarFile').click(); break;
-    case 'reset-cover': state.cover = null; commit(); toast('기본 커버로 돌아왔어요'); break;
-    case 'reset-cat': state.cat = null; commit(); toast('기본 고양이로 돌아왔어요'); break;
-    case 'reset-avatar': state.avatar = null; commit(); toast('기본 프로필 사진으로 돌아왔어요'); break;
+    case 'reset-cover': state.cover = null; clearImgAdjust('cover'); commit(); toast('기본 커버로 돌아왔어요'); break;
+    case 'reset-cat': state.cat = null; clearImgAdjust('cat'); commit(); toast('기본 고양이로 돌아왔어요'); break;
+    case 'reset-avatar': state.avatar = null; clearImgAdjust('avatar'); commit(); toast('기본 프로필 사진으로 돌아왔어요'); break;
+    case 'img-reset': clearImgAdjust(t.dataset.kind); commit(); toast('사진을 기본 크기·위치로 되돌렸어요'); break;
     case 'save-hero-text': {
       state.title = ($('#setTitle').value || 'My Dashboard').trim();
       state.quote = $('#setQuote').value.trim();
@@ -3465,6 +3620,8 @@ window.__GD = {
   plannedOn, subCycleLabel, normalize, financeStats, spentOn, incomeOn, entriesOn,
   financeMonthItems, chartParts, donutSvg,
   nextSubDate, subStartDate, savingCatOptions, catOptionsFor, savedOn, carryoverAmount, carryoverOn,
+  carryShown, setCarryShown, finCarryOn, finCarryItem, carryToggleHtml,
+  imgAdjustOf, normalizeImgAdjust, setImgAdjust, clearImgAdjust, imgAdjustValue, photoAdjustPanel, IMG_ADJUST_KINDS,
   expenseCatOptions, customCats, categoryColor, categoryIcon, chartColorMap, openCatSheet,
   CATEGORY_COLORS, CATEGORY_PALETTE, LEGACY_EXPENSE_CAT,
   monthFlow, renderAll,
