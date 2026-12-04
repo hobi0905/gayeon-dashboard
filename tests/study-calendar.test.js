@@ -113,7 +113,7 @@ const PLAN = [
   ok($('.stud-sec .sec-count').textContent.includes('12일 · 0/66'), '12월 머리말에 12일 · 0/66', $('.stud-sec .sec-count').textContent);
   ok(dayCell('2026-12-07') && dayCell('2026-12-07').textContent.includes('0/7'), '12/07 칸에 0/7 표시', dayCell('2026-12-07') && dayCell('2026-12-07').textContent);
   ok(dayCell('2026-12-18').textContent.includes('0/6'), '12/18 칸에 0/6 표시');
-  ok(dayCell('2026-12-12').textContent.includes('컴활'), '시험일 칸에 컴활 배지');
+  ok(dayCell('2026-12-19').textContent.includes('컴활'), '시험일 칸에 컴활 배지');
   ok(dayCell('2026-12-07').getAttribute('aria-label').includes('12월 7일'), '날짜 칸 aria-label');
 
   console.log('▸ 날짜 선택 — 그날 목표·체크리스트');
