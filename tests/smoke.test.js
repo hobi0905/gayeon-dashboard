@@ -104,6 +104,14 @@ const gotoHomeCalendar = dateStr => {
   ok(!seeded.events.some(e => ['충북대 편입 원서접수', '인하대 면접예정일', '임규정 인천대 면접'].includes(e.title)), '시드 일정에서 편입 항목 제거');
   ok(!seeded.study.exams.some(e => ['충북대 편입 원서접수', '인하대 면접예정일', '임규정 인천대 면접'].includes(e.name)), '시드 시험·지원에서 편입 항목 제거');
   ok(seeded.events.some(e => e.title === '컴활접수') && seeded.events.some(e => e.title === '베스트피씨 알바'), '가연님 일정은 유지');
+  /* 2026-12-06: '인하대 면접예정일(2027-06-07~09)'은 남자친구 편입이 아니라 가연님 본인 인하대 교대원 면접으로
+     확인되어 정리 목록에서 뺐다 — 다시 지워지지 않는지 고정한다. */
+  const keptSeed = w.__GD.normalize({ events: [
+    { id: 'keep1', title: '인하대 면접예정일', date: '2027-06-07', end: '2027-06-09', start: null, endTime: null, category: 'study' },
+    { id: 'keep2', title: '충북대 편입 원서접수', date: '2026-12-10', end: null, start: null, endTime: null, category: 'study' },
+  ] });
+  ok(keptSeed.events.some(e => e.title === '인하대 면접예정일'), '인하대 면접예정일은 가연님 교대원 일정이라 정리되지 않음');
+  ok(!keptSeed.events.some(e => e.title === '충북대 편입 원서접수'), '충북대 편입 일정은 계속 정리');
 
   console.log('▸ 테마');
   ok(doc.body.dataset.theme === 'xmas', '기본은 12월 크리스마스 테마', doc.body.dataset.theme);
