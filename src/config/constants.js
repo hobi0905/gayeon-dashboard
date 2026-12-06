@@ -86,7 +86,9 @@ export const CAT_PRESETS = [
   ...XMAS_PRESETS,
 ];
 
-export const RETIRED_SEED_EVENTS = ['충북대 편입 원서접수', '인하대 면접예정일', '임규정 인천대 면접'];
+/* '인하대 면접예정일'(2027-06-07~06-09)은 가연님 본인 인하대 교육대학원 면접으로 확인되어
+   (2026-12-06) 정리 목록에서 빼고 다시 표시한다. 남은 편입 항목만 정리한다. */
+export const RETIRED_SEED_EVENTS = ['충북대 편입 원서접수', '임규정 인천대 면접'];
 export const RETIRED_SEED_GOALS = ['충북대 편입 원서 준비물 확인', '충북대 모집요강 일정 다시 보기'];
 export function purgeRetiredSeeds(s) {
   let changed = false;
