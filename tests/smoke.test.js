@@ -92,7 +92,7 @@ const gotoHomeCalendar = dateStr => {
   ok(!!$('#pageTitle'), '페이지 타이틀 렌더');
   ok($('#pageTitle').textContent.trim() === 'My Dashboard', '기본 제목 표시', $('#pageTitle').textContent);
   ok($('#quoteText').textContent.includes('호비랑 서리'), '기본 인용구 표시');
-  ok($$('.nav-btn').length === 5, '네비게이션 버튼 5개', $$('.nav-btn').length);
+  ok($$('.nav-btn').length === 6, '네비게이션 버튼 6개', $$('.nav-btn').length);
   ok($$('.block-title').some(h => h.textContent.trim() === 'TO-DO List'), 'TODO 카드 제목 TO-DO List');
   ok(!/SIMPLE TODO/.test($('#app').textContent), 'SIMPLE TODO 문구 제거');
   ok(($('#avatarImg').getAttribute('src') || '').includes('profile-avatar'), '프로필 아바타 표시', $('#avatarImg').getAttribute('src'));
@@ -864,6 +864,7 @@ const gotoHomeCalendar = dateStr => {
   const navBtns = $$('.nav-btn');
   const navLabels = navBtns.map(b => b.querySelector('.nav-label').textContent.trim());
   ok(navLabels[1] === '가계부' && navLabels[2] === '투자', '가계부 바로 아래에 투자 탭', navLabels.join(','));
+  ok(navLabels.includes('최종재무목표'), '네비게이션에 최종재무목표 탭', navLabels.join(','));
   ok(navBtns[2].querySelector('.nav-ico').textContent.includes('📈'), '투자 아이콘 📈');
   click(navBtns[2]);
   ok(!$('#modalRoot').hidden && $('#modalTitle').textContent.includes('투자'), '투자 탭 → 모달', $('#modalTitle').textContent);
@@ -1257,6 +1258,54 @@ const gotoHomeCalendar = dateStr => {
   ok(/\.cal-save\{/.test(css) && /\.cal-carry\{/.test(css) && /\.fcal-day \.cy\{/.test(css), '달력 금액 색');
   ok(/body\[data-theme="xmas"\] \.dotc\.saving\{/.test(css) && /body\[data-theme="xmas"\] \.tag\.carry\{/.test(css), '크리스마스 테마 저축·잔액 색');
   ok(/\.stat-row\.money\{grid-template-columns:repeat\(4/.test(css), '요약 4칸 유지');
+
+  console.log('▸ 🎯 최종재무목표 탭');
+  const fgNav = () => $$('.nav-btn').find(b => (b.querySelector('.nav-label').textContent || '').trim() === '최종재무목표');
+  ok(!!fgNav(), '네비게이션에 최종재무목표 항목');
+  ok(!!fgNav() && fgNav().querySelector('.nav-ico').textContent.includes('🎯'), '최종재무목표 아이콘 🎯');
+  ok(fgNav() && fgNav().dataset.act === 'open-finalgoal', '최종재무목표 버튼 액션 연결', fgNav() && fgNav().dataset.act);
+  const eventsBefore = w.__GD.state.events.length;
+  const expensesBefore = w.__GD.state.finance.expenses.length;
+  const goalsBefore = JSON.stringify(w.__GD.state.finance.goals);
+  click(fgNav());
+  ok(!$('#modalRoot').hidden && /최종재무목표/.test($('#modalTitle').textContent), '최종재무목표 모달 열림', $('#modalTitle').textContent);
+  ok($('#modalBody').textContent.includes('20대 최종 재무목표 로드맵') && $('#modalBody').textContent.includes('2027년 ~ 2032년'), '이름·기간 표시');
+  const fgText = $('#modalBody').textContent.replace(/\s+/g, ' ');
+
+  console.log('▸ 최종재무목표 — 2032 최종 목표 3가지');
+  ok(fgText.includes('순현금 자산') && fgText.includes('3,000만 원'), '순현금 자산 3,000만 원');
+  ok(fgText.includes('주택청약종합저축') && fgText.includes('온전히 보존') && fgText.includes('담보대출 전액 상환 완료'), '청약통장 온전한 보존');
+  ok(fgText.includes('청약담보 마이너스통장 0원') && fgText.includes('정책대출 상환 이행'), '모든 부채 청산·통제');
+  ok($$('#modalBody .fg-goal').length === 3, '최종 목표 카드 3장', $$('#modalBody .fg-goal').length);
+
+  console.log('▸ 최종재무목표 — 1~4단계 로드맵');
+  ok($$('#modalBody .fg-stage').length === 4, '4단계 카드', $$('#modalBody .fg-stage').length);
+  ok($$('#modalBody .fg-stage[open]').length === 4, '단계 카드는 기본 모두 펼침', $$('#modalBody .fg-stage[open]').length);
+  const stageTitles = ['생존 및 서울 정착기', '직장·대학원 병행 및 주거 안정기', '햇살론 상환 개시 및 대학원 수료기', '결혼자금 3,000만 원 완성 및 투룸 신혼집 준비기'];
+  const missTitle = stageTitles.filter(t => !fgText.includes(t));
+  ok(missTitle.length === 0, '1~4단계 제목 모두 표시', missTitle.join(', '));
+  ok(fgText.includes('2026년 12월 ~ 2027년 8월') && fgText.includes('2027년 9월 ~ 2028년 11월') && fgText.includes('2028년 12월 ~ 2030년 2월') && fgText.includes('2030년 3월 ~ 2032년 결혼 시점'), '단계별 기간 표시');
+  const missNumbers = ['140만 원', '30만 원', '1월 23일', '15만 원', '45만 원', '60만 원', '195만~200만 원', '105만~110만 원', '630만 원', '350만 원', '4.7만 원', '9천 원', '5학기', '500만~550만 원', '2,550만 원', '4~5년', '30만 원대', '215만~240만 원', '68만 원', '6만~7만 원', '110만~135만 원', '270만 원', '1,200만 원', '4.0%', '9만 원', '19.7만 원', '115만~135만 원', '15만~20만 원', '140만~160만 원', '1,000만~1,500만 원', '412만 원', '1~2%', '600만~700만 원', '17만~18만 원', '23만 원', '1.7%', 'KCB 728점', 'NICE 839점'];
+  const missNum = missNumbers.filter(x => !fgText.includes(x));
+  ok(missNum.length === 0, '원문 수치·조건 모두 표시', missNum.join(', '));
+  ok(fgText.includes('핵심 미션') && fgText.includes('질권 해제'), '2단계 핵심 미션(마통 청산·질권 해제)');
+  ok(fgText.includes('2031년 상반기') && fgText.includes('버팀목 전세자금대출'), '4단계 3,000만 1차 달성·버팀목 전략');
+
+  console.log('▸ 최종재무목표 — 접기/펼치기 · 부채 · 실행 수칙');
+  click($('#modalBody [data-act="fg-fold"]'));
+  ok($$('#modalBody .fg-stage[open]').length === 0, '모두 접기 동작', $$('#modalBody .fg-stage[open]').length);
+  click($('#modalBody [data-act="fg-unfold"]'));
+  ok($$('#modalBody .fg-stage[open]').length === 4, '모두 펼치기 동작', $$('#modalBody .fg-stage[open]').length);
+  ok($$('#modalBody .fg-debt').length === 3, '부채 정리 카드 3건', $$('#modalBody .fg-debt').length);
+  ok(fgText.includes('2032년 시점 잔여 원금 약 600만~700만 원') && fgText.includes('일시 상환해 대출을 학자금 1건으로 단순화'), '부채 요약 원문 유지');
+  ok($$('#modalBody .fg-rule').length === 4, '매월 실행 수칙 4개', $$('#modalBody .fg-rule').length);
+  ok(fgText.includes('선저축 자동이체') && fgText.includes('절대 해지하지 않고') && fgText.includes('투명하게 공유'), '실행 수칙 4개 항목');
+  ok(/\.fg-hero\{/.test(css) && /\.fg-goal\{/.test(css) && /\.fg-stage\{/.test(css) && /\.fg-bullet\{/.test(css) && /\.fg-debt\{/.test(css) && /\.fg-rule\{/.test(css), '최종재무목표 카드·타임라인 스타일');
+  ok(/body\[data-theme="xmas"\] \.fg-hero\{/.test(css) && /body\[data-theme="xmas"\] \.fg-stage-ttl\{/.test(css) && /body\[data-theme="xmas"\] \.fg-motto\{/.test(css), '크리스마스 테마 색 지정');
+  ok(/@media \(max-width:640px\)\{\s*\.fg-hero\{/.test(css) && /\.fg-stage > summary\{\s*display:grid/.test(css) && /@media \(max-width:700px\)\{\s*\.fg-goals\{grid-template-columns:1fr/.test(css), '390px 모바일 보정(히어로·단계 헤더·카드 1열)');
+  ok(w.__GD.state.events.length === eventsBefore && w.__GD.state.finance.expenses.length === expensesBefore && JSON.stringify(w.__GD.state.finance.goals) === goalsBefore, '읽기 전용 — 일정·가계부·목표 데이터 변경 없음');
+  click($('[data-act="modal-close"]'));
+  ok($('#modalRoot').hidden, '최종재무목표 모달 닫힘');
 
   console.log(results.join('\n'));
   console.log(`\n결과: ${pass} 통과 / ${fail} 실패`);

@@ -18,6 +18,7 @@ import { renderDayModal } from './dayModal.js';
 import { renderSettingsModal } from './settings.js';
 import { renderCalendarModal } from './calendarModal.js';
 import { renderWeatherModal } from './weatherModal.js';
+import { renderFinalGoalModal } from './finalGoal.js';
 
 /* ───────────── modal framework ───────────── */
 export const MODALS = {
@@ -25,6 +26,7 @@ export const MODALS = {
   study: { title: '📖 STUDY', render: renderStudyModal },
   finance: { title: '🪙 가계부', render: renderFinanceModal },
   invest: { title: '📈 투자', render: renderInvestModal },
+  finalgoal: { title: '🎯 최종재무목표', render: renderFinalGoalModal },
   'fin-detail': { title: '재무 상세', render: renderFinanceDetailModal },
   wishlist: { title: '🎀 Wishlist', render: renderWishModal },
   memo: { title: '🕯️ 메모', render: renderMemoModal },

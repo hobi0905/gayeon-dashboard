@@ -209,6 +209,10 @@ document.addEventListener('click', async ev => {
     case 'open-study': openModal('study'); break;
     case 'open-finance': openModal('finance'); break;
     case 'open-invest': openModal('invest'); break;
+    case 'open-finalgoal': openModal('finalgoal'); break;
+    /* 🎯 최종재무목표 — 단계 카드 접기/펼치기 */
+    case 'fg-fold': $$('#modalBody .fg-stage').forEach(d => { d.open = false; }); break;
+    case 'fg-unfold': $$('#modalBody .fg-stage').forEach(d => { d.open = true; }); break;
     case 'open-wishlist': openModal('wishlist'); break;
     case 'open-memo': openModal('memo'); break;
     case 'open-settings': openModal('settings'); break;
