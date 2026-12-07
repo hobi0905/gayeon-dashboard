@@ -172,6 +172,19 @@ const pad = n => String(n).padStart(2, '0');
   ok(!!useBox && useBox.textContent.includes('💸 모은 돈 사용') && useBox.textContent.includes('총 −₩100,000'), '사용 메모에 총액', useBox && useBox.textContent.replace(/\s+/g, ' '));
   ok(!!useBox && useBox.textContent.includes('고시원 예약금') && useBox.textContent.includes(`${now.getMonth() + 1}/${now.getDate()}`), '사용 메모에 날짜·내역', useBox && useBox.textContent.replace(/\s+/g, ' '));
 
+  /* 다른 목표에서 쓴 지출은 이 목표의 메모에 섞이지 않는다 */
+  st.finance.goals.push({ id: 'g-other', name: '서울 여행 자금', target: 300000, saved: 0, deadline: '' });
+  st.finance.expenses.push({ id: 'u-other', date: todayDS, type: 'expense', title: '다른 목표 사용', amount: 30000, cat: '여행·숙박', fromGoalId: 'g-other' });
+  GD.renderAll();
+  const otherCard = () => $$('#modalBody .goal-card').find(c => c.textContent.includes('서울 여행 자금'));
+  ok(!!goalCard().querySelector('.goal-use') && !goalCard().querySelector('.goal-use').textContent.includes('다른 목표 사용'),
+    '사용 메모는 그 목표에 연결된 지출만 (다른 목표 사용 제외)', goalCard().querySelector('.goal-use').textContent.replace(/\s+/g, ' '));
+  ok(goalCard().querySelector('.goal-use').textContent.includes('총 −₩100,000'), '다른 목표 지출이 총액에 섞이지 않음');
+  ok(!!otherCard() && !!otherCard().querySelector('.goal-use') && otherCard().querySelector('.goal-use').textContent.includes('다른 목표 사용'), '다른 목표 카드에는 그 지출만');
+  st.finance.goals = st.finance.goals.filter(g => g.id !== 'g-other');
+  st.finance.expenses = st.finance.expenses.filter(e => e.id !== 'u-other');
+  GD.renderAll();
+
   /* ───────────── 4. 수정 — 사용 메모가 즉시 바뀐다 ───────────── */
   console.log('▸ 모은 돈 사용 지출 수정');
   click($('[data-act="modal-close"]'));
