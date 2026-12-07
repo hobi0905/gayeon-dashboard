@@ -8,7 +8,7 @@ import { CATEGORY_COLORS, CATEGORY_PALETTE, EXPENSE_CATS, IMG_ADJUST_KINDS, INCO
 import { ui } from './state/uiState.js';
 import { commit, initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js';
 import { catOptionsFor, categoryColor, categoryIcon, customCats, expenseCatOptions, savingCatOptions } from './domain/categories.js';
-import { entriesOn, financeStats, incomeOn, loanTotalPrincipal, plannedOn, savedOn, spentOn } from './domain/finance.js';
+import { entriesOn, financeStats, goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum, incomeOn, loanTotalPrincipal, plannedOn, savedOn, spentOn } from './domain/finance.js';
 import { nextSubDate, subCycleLabel, subStartDate } from './domain/subs.js';
 import { loanChargeAt, loanDateIn, loanMonthTotal, loanRemaining, loanRemainingTotal, loanRepayEnd, loanRowsOn } from './domain/loans.js';
 import { carryShown, carryoverAmount, carryoverOn, finCarryItem, finCarryOn, monthFlow, setCarryShown } from './domain/carryover.js';
@@ -89,6 +89,7 @@ window.__GD = {
   seal, unseal, rowIdFor, cloudPush, cloudPull, applyRemote, startSync,
   plannedOn, subCycleLabel, normalize, financeStats, spentOn, incomeOn, entriesOn,
   financeMonthItems, chartParts, donutSvg,
+  goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum,
   nextSubDate, subStartDate, savingCatOptions, catOptionsFor, savedOn, carryoverAmount, carryoverOn,
   carryShown, setCarryShown, finCarryOn, finCarryItem, carryToggleHtml,
   imgAdjustOf, normalizeImgAdjust, setImgAdjust, clearImgAdjust, imgAdjustValue, photoAdjustPanel, IMG_ADJUST_KINDS,

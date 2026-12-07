@@ -7,7 +7,7 @@ import { $, WEEK_KO, daysBetween, esc, fmtDateKo, isoOf, pad2, todayISO, won } f
 import { DEFAULT_AVATAR, THEMES, themeOf } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
 import { commit, state } from '../state/store.js';
-import { incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
+import { goalUsedOn, incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
 import { carryoverOn } from '../domain/carryover.js';
 import { chipList, monthCells } from '../domain/calendar.js';
 import { ddayLabel, upcomingExams } from '../domain/dday.js';
@@ -140,8 +140,8 @@ export function renderCalendar() {
     const chips = chipList(ds);
     const shown = chips.slice(0, 2).map(c => `<span class="chip ${esc(c.cls)}">${esc(c.label)}</span>`).join('');
     const more = chips.length > 2 ? `<span class="cal-more">+${chips.length - 2}</span>` : '';
-    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = carryoverOn(ds);
-    const money = `${cy ? `<span class="cal-carry">${cy > 0 ? '＋' : '−'}₩${won(Math.abs(cy))}</span>` : ''}${inc ? `<span class="cal-income">＋₩${won(inc)}</span>` : ''}${sp ? `<span class="cal-spend">−₩${won(sp)}</span>` : ''}${sv ? `<span class="cal-save">↗₩${won(sv)}</span>` : ''}${pl ? `<span class="cal-plan">−₩${won(pl)}</span>` : ''}`;
+    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = carryoverOn(ds), gu = goalUsedOn(ds);
+    const money = `${cy ? `<span class="cal-carry">${cy > 0 ? '＋' : '−'}₩${won(Math.abs(cy))}</span>` : ''}${inc ? `<span class="cal-income">＋₩${won(inc)}</span>` : ''}${sp ? `<span class="cal-spend">−₩${won(sp)}</span>` : ''}${sv ? `<span class="cal-save">↗₩${won(sv)}</span>` : ''}${gu ? `<span class="cal-goal">🏦₩${won(gu)}</span>` : ''}${pl ? `<span class="cal-plan">−₩${won(pl)}</span>` : ''}`;
     return `<button class="${cls}" data-act="open-day" data-date="${ds}">
       <span class="dnum">${d.getDate()}</span>
       <span class="cal-chips">${shown}${more}</span>

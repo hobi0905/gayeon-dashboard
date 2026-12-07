@@ -1,0 +1,320 @@
+/* 투자 ↔ 가계부 연동 테스트
+   · 가계부 저축(카테고리 '[목표] 이름')은 날짜를 가리지 않고 투자 탭 '모은 금액'·'달성률'에 합산
+   · 지출의 '모은 돈 사용'(fromGoalId)은 목표 금액을 깎지 않고 사용 메모로만 보이고,
+     이번 달 지출·잔액·이월에서는 빠진다
+   실행: NODE_PATH=<repo>/node_modules node tests/goal-link.test.js */
+const fs = require('fs');
+const path = require('path');
+const { JSDOM } = require('jsdom');
+const { loadAppSource } = require('./harness');
+
+const ROOT = path.join(__dirname, '..');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8')
+  .replace(/<script[^>]*src=[^>]*><\/script>/g, '');
+const app = loadAppSource();
+
+let pass = 0, fail = 0;
+const results = [];
+function ok(cond, name, extra) {
+  if (cond) { pass++; results.push(`  ✅ ${name}`); }
+  else { fail++; results.push(`  ❌ ${name}${extra !== undefined ? ' — ' + extra : ''}`); }
+}
+
+async function makeDom() {
+  const dom = new JSDOM(html, {
+    url: 'https://hobi0905.github.io/gayeon-dashboard/',
+    runScripts: 'outside-only',
+    pretendToBeVisual: true,
+  });
+  const w = dom.window;
+  w.HTMLCanvasElement.prototype.getContext = () => null;
+  w.TextEncoder = TextEncoder;
+  w.TextDecoder = TextDecoder;
+  w.fetch = () => Promise.reject(new Error('no network in test'));
+  w.scrollTo = () => {};
+  w.eval(app);
+  return new Promise(res => setTimeout(() => res(w), 80));
+}
+
+const num = n => Number(n || 0).toLocaleString('ko-KR');
+const pad = n => String(n).padStart(2, '0');
+
+(async () => {
+  const w = await makeDom();
+  const doc = w.document;
+  const $ = s => doc.querySelector(s);
+  const $$ = s => Array.from(doc.querySelectorAll(s));
+  const click = el => el.dispatchEvent(new w.MouseEvent('click', { bubbles: true, cancelable: true }));
+  const submit = f => f.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
+  const change = el => el.dispatchEvent(new w.Event('change', { bubbles: true }));
+  const tick = () => new Promise(r => setTimeout(r, 0));
+  const fld = (form, name) => form.querySelector(`[name="${name}"]`);
+  const GD = w.__GD;
+  const st = GD.state;
+
+  const now = new Date();
+  const y = now.getFullYear(), m = now.getMonth() + 1;
+  const cm = `${y}-${pad(m)}`;
+  const todayDS = `${cm}-${pad(now.getDate())}`;
+  /* 미래 날짜 — 오늘보다 확실히 뒤인 해로 잡아 언제 돌려도 '미래'가 되게 한다 */
+  const futureDS = `${y + 2}-01-08`;
+  ok(new Date(futureDS) > now, '준비 — 미래 날짜가 오늘보다 뒤', futureDS);
+
+  /* ───────────── 1. 재무목표 + 미래 날짜 저축 합산 ───────────── */
+  console.log('▸ 미래 날짜 저축 → 투자 탭 모은 금액·달성률');
+  st.finance.goals.push({ id: 'g-test', name: '백수 대비금', target: 1000000, saved: 200000, deadline: '' });
+  GD.renderAll();
+  click($('[data-act="open-invest"]'));
+  await tick();
+  const goalCard = () => $$('#modalBody .goal-card').find(c => c.textContent.includes('백수 대비금'));
+  ok(!!goalCard(), '투자 탭에 재무목표 카드');
+  ok(/₩200,000 \/ ₩1,000,000/.test(goalCard().textContent), '가계부 저축이 없으면 직접 적은 모은 금액 그대로', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 80));
+  ok(goalCard().querySelector('.goal-pct').textContent.trim() === '20%', '달성률 20%', goalCard().querySelector('.goal-pct').textContent);
+
+  st.finance.expenses.push({ id: 's-future', date: futureDS, type: 'saving', title: '1월 저축', cat: '[목표] 백수 대비금', amount: 700000, memo: '' });
+  GD.renderAll();
+  ok(!!goalCard(), '미래 저축을 넣어도 카드 유지');
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '미래 날짜 저축 700,000이 모은 금액에 바로 합산', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 90));
+  ok(goalCard().querySelector('.goal-pct').textContent.trim() === '90%', '미래 날짜 저축이 달성률에도 반영(90%)', goalCard().querySelector('.goal-pct').textContent);
+  ok(goalCard().textContent.includes('가계부 저축') && goalCard().textContent.includes('700,000'), '카드에 가계부 저축 포함 안내', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 120));
+  const invStats = $$('#modalBody .stat-row .stat');
+  ok(invStats[1].querySelector('.v').textContent.includes('900,000'), '상단 요약 모은 금액도 합산 기준', invStats[1].querySelector('.v').textContent);
+  ok(invStats[2].querySelector('.v').textContent.includes('90'), '상단 요약 목표 달성률도 합산 기준', invStats[2].querySelector('.v').textContent);
+
+  /* 미래 날짜 저축을 고치면 금액도 따라 바뀐다 */
+  st.finance.expenses.find(e => e.id === 's-future').amount = 500000;
+  GD.renderAll();
+  ok(/₩700,000 \/ ₩1,000,000/.test(goalCard().textContent) && goalCard().querySelector('.goal-pct').textContent.trim() === '70%',
+    '저축 금액을 고치면 모은 금액·달성률도 갱신', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 80));
+  st.finance.expenses.find(e => e.id === 's-future').amount = 700000;
+  GD.renderAll();
+
+  /* 다른 이름의 저축은 이 목표에 들어가지 않는다 */
+  st.finance.expenses.push({ id: 's-other', date: cm + '-02', type: 'saving', title: '다른 목표', cat: '[목표] 다른 목표', amount: 90000, memo: '' });
+  GD.renderAll();
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '다른 목표 이름의 저축은 섞이지 않음', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 80));
+  st.finance.expenses = st.finance.expenses.filter(e => e.id !== 's-other');
+
+  /* ───────────── 2. 지출 폼의 '모은 돈 사용' ───────────── */
+  console.log('▸ 가계부 지출 폼 — 모은 돈 사용 칸');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-finance"]'));
+  await tick();
+  click($('[data-act="fin-today"]'));
+  await tick();
+  const moneyForm = () => $('#modalBody [data-form="expense"]');
+  const goalSel0 = fld(moneyForm(), 'fromGoalId');
+  ok(!!goalSel0, '지출 추가 폼에 모은 돈 사용 선택 칸');
+  ok(goalSel0.value === '', '기본값은 안 함(일반 지출)', goalSel0.value);
+  const optNames = Array.from(goalSel0.options).map(o => o.textContent.trim());
+  const optVals = Array.from(goalSel0.options).map(o => o.value);
+  ok(optNames[0] === '안 함 (일반 지출)' && optNames.includes('백수 대비금'), '선택지 = 안 함 + 재무목표 이름', optNames.join(','));
+  ok(optVals.includes('g-test'), '선택지 값은 재무목표 id', optVals.join(','));
+
+  /* 종류를 수입으로 바꾸면 칸이 숨고 값도 비워진다 */
+  const typeSel = fld(moneyForm(), 'type');
+  goalSel0.value = 'g-test';
+  typeSel.value = 'income';
+  change(typeSel);
+  await tick();
+  ok(moneyForm().classList.contains('is-income'), '수입으로 바꾸면 is-income 표시(칸 숨김)');
+  ok(fld(moneyForm(), 'fromGoalId').value === '', '수입으로 바꾸면 모은 돈 사용 값이 비워짐');
+  typeSel.value = 'saving';
+  change(typeSel);
+  await tick();
+  ok(moneyForm().classList.contains('is-saving'), '저축으로 바꾸면 is-saving 표시(칸 숨김)');
+  const incForm = moneyForm();
+  fld(incForm, 'title').value = '테스트 이자';
+  fld(incForm, 'amount').value = '1000';
+  fld(incForm, 'cat').value = Array.from(fld(incForm, 'cat').options).map(o => o.value)[0];
+  submit(incForm);
+  await tick();
+  const incEntry = st.finance.expenses.find(e => e.title === '테스트 이자');
+  ok(!!incEntry && incEntry.type === 'saving' && !incEntry.fromGoalId, '저축으로 저장하면 fromGoalId를 저장하지 않음', incEntry && JSON.stringify(incEntry));
+  st.finance.expenses = st.finance.expenses.filter(e => e.id !== incEntry.id);
+  GD.renderAll();
+
+  /* ───────────── 3. 모은 돈 사용 지출 등록 ───────────── */
+  console.log('▸ 모은 돈 사용 지출 — 목표 금액 유지 · 잔액 미차감');
+  const statsBefore = GD.financeStats();
+  const flowBefore = GD.monthFlow(y, m);
+  const spendForm = moneyForm();
+  fld(spendForm, 'title').value = '고시원 예약금';
+  fld(spendForm, 'amount').value = '100000';
+  fld(spendForm, 'fromGoalId').value = 'g-test';
+  submit(spendForm);
+  await tick();
+  const usedEntry = st.finance.expenses.find(e => e.title === '고시원 예약금');
+  ok(!!usedEntry && usedEntry.type === 'expense' && usedEntry.fromGoalId === 'g-test', '지출에 fromGoalId 저장', usedEntry && JSON.stringify(usedEntry));
+
+  const statsAfter = GD.financeStats();
+  const flowAfter = GD.monthFlow(y, m);
+  ok(flowAfter.goalUsed === 100000, 'monthFlow.goalUsed에 따로 잡힘', flowAfter.goalUsed);
+  ok(flowAfter.spent === flowBefore.spent, '생활비 지출(spent)은 늘지 않음', `${flowBefore.spent} → ${flowAfter.spent}`);
+  ok(flowAfter.spendTotal === flowBefore.spendTotal, '이번 달 지출 합계(spendTotal)도 늘지 않음', `${flowBefore.spendTotal} → ${flowAfter.spendTotal}`);
+  ok(statsAfter.balance === statsBefore.balance, '남은 돈이 줄지 않음', `${statsBefore.balance} → ${statsAfter.balance}`);
+
+  const dayText = $('#modalBody').textContent.replace(/\s+/g, ' ');
+  ok(/모은 돈 -?−?₩100,000/.test(dayText) || dayText.includes('모은 돈 −₩100,000'), '날짜 패널 요약에 모은 돈 사용 금액', dayText.slice(0, 200));
+  const usedRow = () => $$('#modalBody .drow').find(r => r.textContent.includes('고시원 예약금'));
+  ok(!!usedRow(), '날짜 패널 목록에 지출 행이 보임');
+  ok(!!usedRow() && usedRow().querySelector('.gu-tag') && usedRow().textContent.includes('🏦 백수 대비금에서 사용'), '🏦 목표이름에서 사용 표시', usedRow() && usedRow().textContent.replace(/\s+/g, ' '));
+  ok(!!usedRow() && usedRow().textContent.includes('100,000'), '금액 표시 유지');
+
+  /* 투자 탭 — 금액·달성률은 그대로, 사용 메모가 붙는다 */
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-invest"]'));
+  await tick();
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '모은 돈을 써도 목표 모은 금액은 깎지 않음', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 90));
+  ok(goalCard().querySelector('.goal-pct').textContent.trim() === '90%', '모은 돈을 써도 달성률 유지(90%)', goalCard().querySelector('.goal-pct').textContent);
+  const useBox = goalCard().querySelector('.goal-use');
+  ok(!!useBox, '목표 카드 아래 사용 메모 영역');
+  ok(!!useBox && useBox.textContent.includes('💸 모은 돈 사용') && useBox.textContent.includes('총 −₩100,000'), '사용 메모에 총액', useBox && useBox.textContent.replace(/\s+/g, ' '));
+  ok(!!useBox && useBox.textContent.includes('고시원 예약금') && useBox.textContent.includes(`${now.getMonth() + 1}/${now.getDate()}`), '사용 메모에 날짜·내역', useBox && useBox.textContent.replace(/\s+/g, ' '));
+
+  /* ───────────── 4. 수정 — 사용 메모가 즉시 바뀐다 ───────────── */
+  console.log('▸ 모은 돈 사용 지출 수정');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-finance"]'));
+  await tick();
+  click($(`.fcal-day[data-date="${todayDS}"]`));
+  await tick();
+  click(usedRow().querySelector('[data-act="exp-edit"]'));
+  await tick();
+  let pr = doc.querySelector('.prompt');
+  ok(!!pr && pr.textContent.includes('내역 수정'), '수정 창 열림');
+  const prGoal = fld(pr, 'fromGoalId');
+  ok(!!prGoal && prGoal.value === 'g-test', '수정 창에 원래 모은 돈 사용 목표', prGoal && prGoal.value);
+  ok(!!prGoal && prGoal.closest('.pf') && !prGoal.closest('.pf').hidden, '지출일 때는 모은 돈 사용 칸이 보임');
+  const prType = fld(pr, 'type');
+  prType.value = '수입';
+  change(prType);
+  await tick();
+  ok(!!fld(pr, 'fromGoalId').closest('.pf') && fld(pr, 'fromGoalId').closest('.pf').hidden, '수입으로 바꾸면 모은 돈 사용 칸 숨김');
+  ok(fld(pr, 'fromGoalId').value === '', '수입으로 바꾸면 값도 비움');
+  prType.value = '지출';
+  change(prType);
+  await tick();
+  ok(!fld(pr, 'fromGoalId').closest('.pf').hidden, '지출로 돌아오면 다시 보임');
+  fld(pr, 'fromGoalId').value = 'g-test';
+  fld(pr, 'amount').value = '120000';
+  click(pr.querySelector('[data-x="ok"]'));
+  await tick();
+  const usedNow = st.finance.expenses.find(e => e.title === '고시원 예약금');
+  ok(!!usedNow && usedNow.amount === 120000, '금액 수정 반영', usedNow && usedNow.amount);
+  ok(GD.monthFlow(y, m).goalUsed === 120000, '이번 달 모은 돈 사용 합계도 120,000으로 갱신', GD.monthFlow(y, m).goalUsed);
+
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-invest"]'));
+  await tick();
+  ok(goalCard().textContent.includes('총 −₩120,000'), '사용 메모 총액이 120,000으로 바뀜', goalCard().querySelector('.goal-use') && goalCard().querySelector('.goal-use').textContent.replace(/\s+/g, ' '));
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '수정 후에도 목표 모은 금액 그대로');
+
+  /* ───────────── 5. 수정 창에서 목표 연결 해제 → 일반 지출 ───────────── */
+  console.log('▸ 모은 돈 사용 해제');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-finance"]'));
+  await tick();
+  click($(`.fcal-day[data-date="${todayDS}"]`));
+  await tick();
+  const spentBeforeRelease = GD.financeStats().spent;
+  click(usedRow().querySelector('[data-act="exp-edit"]'));
+  await tick();
+  pr = doc.querySelector('.prompt');
+  fld(pr, 'fromGoalId').value = '';
+  click(pr.querySelector('[data-x="ok"]'));
+  await tick();
+  const plain = st.finance.expenses.find(e => e.title === '고시원 예약금');
+  ok(!!plain && !plain.fromGoalId, '안 함으로 저장하면 fromGoalId 제거', plain && JSON.stringify(plain));
+  ok(GD.financeStats().spent === spentBeforeRelease + 120000, '일반 지출로 돌아오면 생활비 지출에 잡힘', `${spentBeforeRelease} → ${GD.financeStats().spent}`);
+  ok(GD.monthFlow(y, m).goalUsed === 0, '이번 달 모은 돈 사용 합계 0');
+
+  /* 다시 연결해 두고 삭제 테스트 */
+  click(usedRow().querySelector('[data-act="exp-edit"]'));
+  await tick();
+  pr = doc.querySelector('.prompt');
+  fld(pr, 'fromGoalId').value = 'g-test';
+  click(pr.querySelector('[data-x="ok"]'));
+  await tick();
+  ok(st.finance.expenses.find(e => e.title === '고시원 예약금').fromGoalId === 'g-test', '다시 목표 연결');
+
+  /* ───────────── 6. 삭제하면 사용 메모도 사라진다 ───────────── */
+  console.log('▸ 모은 돈 사용 지출 삭제');
+  click(usedRow().querySelector('[data-act="exp-del"]'));
+  await tick();
+  ok(!st.finance.expenses.some(e => e.title === '고시원 예약금'), '지출 삭제');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-invest"]'));
+  await tick();
+  ok(!goalCard().querySelector('.goal-use'), '투자 탭 사용 메모가 사라짐');
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '삭제해도 모은 금액 그대로');
+
+  /* ───────────── 7. 전달 잔액 이월에서 빠진다 ───────────── */
+  console.log('▸ 전달 잔액 이월 — 모은 돈 사용은 차감 없음');
+  const prev = new Date(y, m - 2, 1);
+  const py = prev.getFullYear(), pmn = prev.getMonth() + 1;
+  const prem = `${py}-${pad(pmn)}`;
+  st.finance.expenses.push({ id: 'b-inc', date: `${prem}-10`, type: 'income', title: '지난달 월급', amount: 1000000, cat: '알바·급여' });
+  st.finance.expenses.push({ id: 'b-exp', date: `${prem}-20`, type: 'expense', title: '지난달 장보기', amount: 100000, cat: '식비' });
+  const carryNormal = GD.carryoverAmount(y, m);
+  ok(carryNormal === 900000, '지난달 이월 = 1,000,000 − 100,000', carryNormal);
+  st.finance.expenses.push({ id: 'b-goal', date: `${prem}-21`, type: 'expense', title: '지난달 목표 사용', amount: 200000, cat: '기타', fromGoalId: 'g-test' });
+  const carryGoal = GD.carryoverAmount(y, m);
+  ok(carryGoal === carryNormal, '모은 돈 사용 지출은 이월에서 차감되지 않음', `${carryNormal} → ${carryGoal}`);
+  ok(GD.monthFlow(py, pmn).goalUsed === 200000, '지난달 모은 돈 사용 합계 따로', GD.monthFlow(py, pmn).goalUsed);
+  st.finance.expenses = st.finance.expenses.filter(e => !['b-inc', 'b-exp', 'b-goal'].includes(e.id));
+
+  /* ───────────── 8. 지출 상세/통계에서도 일관되게 ───────────── */
+  console.log('▸ 지출 상세 — 모은 돈 사용은 별도');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-finance"]'));
+  await tick();
+  /* 오늘 지출이 보이는 달로 돌아와 목표 사용 지출을 다시 하나 넣는다 */
+  click($('[data-act="fin-today"]'));
+  await tick();
+  st.finance.expenses.push({ id: 'x-use', date: todayDS, type: 'expense', title: '모은 돈 사용 예시', amount: 50000, cat: '기타', fromGoalId: 'g-test' });
+  GD.renderAll();
+  click($('#modalBody .stat.spend'));
+  await tick();
+  ok(/지출 상세/.test($('#modalTitle').textContent), '지출 상세 팝업', $('#modalTitle').textContent);
+  const detail = $('#modalBody').textContent.replace(/\s+/g, ' ');
+  ok(!detail.includes('모은 돈 사용 예시'), '지출 상세 목록에는 생활비 지출만');
+  ok(detail.includes('모은 돈 사용 1건') && detail.includes('50,000'), '모은 돈 사용은 별도 안내로만', detail.slice(0, 260));
+  click($('[data-act="modal-close"]'));
+  await tick();
+
+  /* ───────────── 9. normalize — fromGoalId 보존 ───────────── */
+  console.log('▸ 저장·동기화 데이터에 fromGoalId 보존');
+  const norm = GD.normalize({ v: 3, finance: { expenses: [
+    { id: 'n1', date: '2026-12-01', type: 'expense', title: 'a', amount: 100, cat: '기타', fromGoalId: 'g1' },
+    { id: 'n2', date: '2026-12-01', type: 'income', title: 'b', amount: 100, cat: '기타', fromGoalId: 'g1' },
+    { id: 'n3', date: '2026-12-01', type: 'expense', title: 'c', amount: 100, cat: '기타' },
+  ] } });
+  ok(norm.finance.expenses[0].fromGoalId === 'g1', '지출의 fromGoalId를 보존');
+  ok(!norm.finance.expenses[1].fromGoalId, '수입에는 fromGoalId를 남기지 않음');
+  ok(!('fromGoalId' in norm.finance.expenses[2]), '없던 지출에는 빈 필드를 만들지 않음');
+  ok(JSON.parse(w.localStorage.getItem('gayeon_dashboard_v3')).finance !== undefined, 'localStorage 직렬화 정상');
+
+  /* ───────────── 10. 목표 이름을 바꾸면 저축 연결도 따라온다 ───────────── */
+  console.log('▸ 재무목표 이름 변경 — 가계부 저축 연결 유지');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-invest"]'));
+  await tick();
+  click(goalCard().querySelector('[data-act="fgoal-edit"]'));
+  await tick();
+  pr = doc.querySelector('.prompt');
+  ok(!!pr && fld(pr, 'name').value === '백수 대비금', '목표 수정 창 열림');
+  fld(pr, 'name').value = '백수 대비금 140만';
+  click(pr.querySelector('[data-x="ok"]'));
+  await tick();
+  ok(st.finance.goals.find(g => g.id === 'g-test').name === '백수 대비금 140만', '목표 이름 변경');
+  ok(st.finance.expenses.find(e => e.id === 's-future').cat === '[목표] 백수 대비금 140만', '기존 가계부 저축 카테고리도 새 이름으로 이어짐', st.finance.expenses.find(e => e.id === 's-future').cat);
+  const renamedCard = $$('#modalBody .goal-card').find(c => c.textContent.includes('백수 대비금 140만'));
+  ok(!!renamedCard && /₩900,000 \/ ₩1,000,000/.test(renamedCard.textContent), '이름을 바꿔도 모은 금액 900,000 유지', renamedCard && renamedCard.textContent.replace(/\s+/g, ' ').slice(0, 90));
+  click($('[data-act="modal-close"]'));
+
+  console.log('\n──────────────────────────────');
+  console.log(results.join('\n'));
+  console.log(`투자 ↔ 가계부 연동: ${pass} 통과 · ${fail} 실패`);
+  process.exit(fail ? 1 : 0);
+})().catch(e => { console.error(e); process.exit(1); });

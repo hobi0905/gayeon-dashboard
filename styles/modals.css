@@ -167,6 +167,10 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 .money-cat{width:100%;}
 .money-form.is-income .btn.primary{background:#e2f5e9;border-color:#bfe5cd;color:#3d7a57;}
 .money-form.is-saving .btn.primary{background:#e4f3f0;border-color:#bfe0d9;color:#3d7a6e;}
+/* '모은 돈 사용' 칸은 종류가 지출일 때만 — 수입·저축으로 바꾸면 숨긴다 */
+.money-form.is-income .goal-use-fld,.money-form.is-saving .goal-use-fld{display:none;}
+/* 날짜 패널·날짜 모달 내역에 붙는 작은 '🏦 목표에서 사용' 표시 */
+.gu-tag{font-size:11px;color:#7c6aa8;background:#f4f0fb;border-radius:7px;padding:1px 6px;margin-left:5px;white-space:nowrap;}
 
 .empty{
   font-size:13.5px;color:#b3c2ce;text-align:center;padding:16px 8px;
@@ -474,6 +478,7 @@ body[data-theme="xmas"] .cat-sheet-head b{color:#3f5045;}
 .fcal-day .pl{font-family:var(--font-num);color:#b08a55;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .fcal-day .sv{font-family:var(--font-num);color:#4f8f86;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 .fcal-day .cy{font-family:var(--font-num);color:#8b9aa7;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.fcal-day .gu{font-family:var(--font-num);color:#7c6aa8;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
 
 /* goal cards */
 .goal-card{background:#fff;border:1px solid #eef5fb;border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;}
@@ -482,6 +487,16 @@ body[data-theme="xmas"] .cat-sheet-head b{color:#3f5045;}
 .goal-amt{font-family:var(--font-num);font-size:13px;color:#7f97a9;}
 .goal-pct{margin-left:auto;font-family:var(--font-num);font-weight:600;font-size:13px;color:#5f93b8;}
 .goal-bot{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:#a3b3c0;line-height:1.5;}
+/* 가계부 저축이 더해진 금액 안내 */
+.goal-from{font-size:11.5px;color:#7f97a9;line-height:1.4;}
+/* 모은 돈 사용 메모 — 목표 금액은 그대로 두고 꺼내 쓴 내역만 작게 */
+.goal-use{background:#faf8fe;border:1px solid #f0eaf9;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;}
+.gu-head{font-size:11.5px;font-weight:600;color:#7c6aa8;font-family:var(--font-num);}
+.gu-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:#8b7ba8;line-height:1.45;min-width:0;}
+.gu-date{font-family:var(--font-num);color:#a294b8;flex:none;}
+.gu-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.gu-amt{flex:none;font-family:var(--font-num);color:#7c6aa8;}
+.gu-row.more{color:#b0a4c4;font-size:11px;}
 
 /* 🏦 부채현황 — 회차별 대출 카드 */
 .loan-card{background:#fff;border:1px solid #eef5fb;border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:8px;}

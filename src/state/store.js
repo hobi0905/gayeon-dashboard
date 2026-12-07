@@ -37,7 +37,11 @@ export function normalize(s) {
     const type = e.type === 'income' ? 'income' : e.type === 'saving' ? 'saving' : 'expense';
     let cat = e.cat == null ? '' : String(e.cat);
     if (type === 'expense' && LEGACY_EXPENSE_CAT[cat]) cat = LEGACY_EXPENSE_CAT[cat];
-    return Object.assign({}, e, { type, cat, amount: Math.abs(Number(e.amount) || 0) });
+    const row = Object.assign({}, e, { type, cat, amount: Math.abs(Number(e.amount) || 0) });
+    /* '모은 돈 사용' — 지출에만 붙는 재무목표 id. 동기화·내보내기에도 그대로 살린다 */
+    if (type === 'expense' && e.fromGoalId) row.fromGoalId = String(e.fromGoalId);
+    else delete row.fromGoalId;
+    return row;
   });
   /* startDate가 없는 기존 정기구독은 등록일(없으면 2026-11-28) 기준 다음 결제일로 자동 보정 */
   out.finance.subs = (out.finance.subs || []).filter(Boolean).map(sub => {

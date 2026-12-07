@@ -9,7 +9,7 @@ import { CATEGORY_PALETTE } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
 import { state } from '../state/store.js';
 import { categoryColor } from '../domain/categories.js';
-import { amtOf, isIncome, isSaving, plannedOn } from '../domain/finance.js';
+import { amtOf, goalUsed, isIncome, isSaving, plannedOn } from '../domain/finance.js';
 import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js';
 
 /* ───────────── 가계부 요약 카드 → 이번 달 상세 + 원형 그래프 ───────────── */
@@ -25,7 +25,7 @@ export function financeMonthItems(kind) {
   const prefix = monthPrefix(y, m);
   if (kind === 'spend') {
     const rows = state.finance.expenses
-      .filter(e => e && String(e.date || '').startsWith(prefix) && !isIncome(e) && !isSaving(e))
+      .filter(e => e && String(e.date || '').startsWith(prefix) && !isIncome(e) && !isSaving(e) && !goalUsed(e))
       .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e) }));
     for (let d = 1; d <= daysInMonth(y, m - 1); d++) {
       const ds = `${prefix}-${pad2(d)}`;
@@ -127,6 +127,11 @@ export function renderFinanceDetailModal(kind) {
   if (items.some(i => i.planned && !i.loan)) notes.push('정기구독·구매예정 포함');
   if (items.some(i => i.loan)) notes.push('대출 상환 포함(15일 자동)');
   if (items.some(i => i.carry)) notes.push('잔액 이월 포함');
+  if (key === 'spend') {
+    /* 모은 돈으로 낸 지출은 이번 달 지출·잔액에서 이미 빠져 있지 않다 — 여기서도 따로 센다 */
+    const used = state.finance.expenses.filter(e => e && goalUsed(e) && String(e.date || '').startsWith(monthPrefix(y, m)));
+    if (used.length) notes.push(`모은 돈 사용 ${used.length}건 ₩${won(used.reduce((s, e) => s + amtOf(e), 0))} 별도`);
+  }
   if (key === 'income' && !carryShown() && carryoverAmount(y, m)) notes.push('전달 잔액 제외');
   const rowsHtml = items.length
     ? `<div class="fd-list">${items.map(i => {

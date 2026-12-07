@@ -9,7 +9,7 @@ import { LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '..
 import { ui } from '../state/uiState.js';
 import { LS_KEY, commit, setState, state } from '../state/store.js';
 import { catOptionsFor, expenseCatOptions } from '../domain/categories.js';
-import { amtOf, isIncome, isSaving } from '../domain/finance.js';
+import { amtOf, goalById, goalCatOf, isIncome, isSaving } from '../domain/finance.js';
 import { nextSubDate, subStartLabel } from '../domain/subs.js';
 import { loanMonths } from '../domain/loans.js';
 import { carryShown, setCarryShown } from '../domain/carryover.js';
@@ -56,7 +56,13 @@ export const FORMS = {
     const cats = catOptionsFor(type);
     let cat = fv(form, 'cat');
     if (!cats.includes(cat)) cat = type === 'saving' ? (cats[0] || '기타') : '기타';
-    state.finance.expenses.push({ id: uid(), date: form.dataset.date, title, amount: Math.abs(amount), cat, type, memo: '' });
+    const entry = { id: uid(), date: form.dataset.date, title, amount: Math.abs(amount), cat, type, memo: '' };
+    /* '모은 돈 사용'은 종류가 지출일 때만, 실제 재무목표 id일 때만 붙인다 */
+    if (type === 'expense') {
+      const g = goalById(fv(form, 'fromGoalId'));
+      if (g) entry.fromGoalId = String(g.id);
+    }
+    state.finance.expenses.push(entry);
     commit();
   },
   fgoal(form) {
@@ -150,6 +156,9 @@ document.addEventListener('change', ev => {
   syncCatPicker(picker);
   form.classList.toggle('is-income', type === 'income');
   form.classList.toggle('is-saving', type === 'saving');
+  /* 수입·저축으로 바꾸면 '모은 돈 사용' 칸을 숨기고 고른 값도 비운다 */
+  const goalSel = form.querySelector('select[name="fromGoalId"]');
+  if (goalSel && type !== 'expense') goalSel.value = '';
 });
 
 /* 카테고리 타일 단추 → 목록 열기 */
@@ -349,31 +358,48 @@ document.addEventListener('click', async ev => {
       const e = state.finance.expenses.find(x => x.id === id); if (!e) break;
       const type0 = isIncome(e) ? 'income' : isSaving(e) ? 'saving' : 'expense';
       const cats0 = catOptionsFor(type0);
+      /* '모은 돈 사용' — 재무목표가 있을 때만 칸을 만들고, 종류가 지출일 때만 보인다 */
+      const goalList = (state.finance.goals || []).filter(g => g && g.name);
+      const goalOpts = [{ value: '', label: '안 함 (일반 지출)' }].concat(goalList.map(g => ({ value: g.id, label: g.name })));
+      const showGoal = type0 === 'expense' && goalList.length > 0;
+      const fields0 = [
+        { key: 'date', label: '날짜', type: 'date', value: e.date },
+        { key: 'type', label: '종류', type: 'select', options: ['지출', '수입', '저축'], value: TYPE_LABEL[type0] },
+        { key: 'cat', label: '카테고리', type: 'category', kind: type0, options: cats0, value: cats0.includes(e.cat) ? e.cat : cats0[0] },
+        { key: 'title', label: '내역', value: e.title, full: true },
+        { key: 'amount', label: '금액', value: amtOf(e), inputmode: 'numeric' },
+      ];
+      if (goalList.length) fields0.push({
+        key: 'fromGoalId', label: '모은 돈 사용', type: 'select', options: goalOpts,
+        value: type0 === 'expense' ? String(e.fromGoalId || '') : '', hidden: !showGoal,
+      });
+      fields0.push({ key: 'memo', label: '메모 (선택)', value: e.memo || '' });
       const r = await askPrompt({
         title: '내역 수정',
-        fields: [
-          { key: 'date', label: '날짜', type: 'date', value: e.date },
-          { key: 'type', label: '종류', type: 'select', options: ['지출', '수입', '저축'], value: TYPE_LABEL[type0] },
-          { key: 'cat', label: '카테고리', type: 'category', kind: type0, options: cats0, value: cats0.includes(e.cat) ? e.cat : cats0[0] },
-          { key: 'title', label: '내역', value: e.title, full: true },
-          { key: 'amount', label: '금액', value: amtOf(e), inputmode: 'numeric' },
-          { key: 'memo', label: '메모 (선택)', value: e.memo || '' },
-        ],
+        fields: fields0,
         confirmText: '저장',
-        /* 지출 ↔ 수입 ↔ 저축을 바꾸면 카테고리 목록이 그 종류에 맞춰 통째로 바뀐다 */
+        /* 지출 ↔ 수입 ↔ 저축을 바꾸면 카테고리 목록과 '모은 돈 사용' 칸이 함께 바뀐다 */
         onChange: (key, val, wrap) => {
           if (key !== 'type') return;
           const picker = wrap.querySelector('[data-cat-picker]');
           const catSel = picker && picker.querySelector('select');
-          if (!catSel) return;
           const t = typeKeyOf(val);
-          const cats = catOptionsFor(t);
-          const cur = catSel.value;
-          catSel.innerHTML = catOptionHtml(cats, cats.includes(cur) ? cur : cats[0]);
-          picker.dataset.catKind = t;
-          syncCatPicker(picker);
+          if (catSel) {
+            const cats = catOptionsFor(t);
+            const cur = catSel.value;
+            catSel.innerHTML = catOptionHtml(cats, cats.includes(cur) ? cur : cats[0]);
+            picker.dataset.catKind = t;
+            syncCatPicker(picker);
+          }
           wrap.classList.toggle('is-income', t === 'income');
           wrap.classList.toggle('is-saving', t === 'saving');
+          const goalSel = wrap.querySelector('[name="fromGoalId"]');
+          if (goalSel) {
+            const box = goalSel.closest('.pf');
+            const show = t === 'expense' && !!goalSel.options.length;
+            if (box) box.hidden = !show;
+            if (!show) goalSel.value = '';
+          }
         },
       });
       if (!r) break;
@@ -381,6 +407,7 @@ document.addEventListener('click', async ev => {
       const cats = catOptionsFor(type);
       const cat = cats.includes(r.cat) ? r.cat : (type === 'saving' ? (cats[0] || '기타') : '기타');
       const amount = clampNum(r.amount);
+      const usedGoal = type === 'expense' ? goalById(r.fromGoalId) : null;
       Object.assign(e, {
         date: r.date || e.date,
         type,
@@ -389,6 +416,8 @@ document.addEventListener('click', async ev => {
         cat,
         memo: (r.memo || '').trim(),
       });
+      /* 종류가 수입·저축이면 fromGoalId는 저장하지 않는다 */
+      if (usedGoal) e.fromGoalId = String(usedGoal.id); else delete e.fromGoalId;
       commit(); toast('내역을 수정했어요');
       break;
     }
@@ -439,7 +468,15 @@ document.addEventListener('click', async ev => {
         ], confirmText: '저장',
       });
       if (!r) break;
+      const oldName = g.name;
       Object.assign(g, { name: r.name.trim() || g.name, target: clampNum(r.target), saved: clampNum(r.saved), deadline: r.deadline || '' });
+      /* 목표 이름을 바꾸면 '[목표] 옛이름'으로 넣어 둔 가계부 저축도 새 이름으로 이어 준다 */
+      if (g.name !== oldName) {
+        const from = goalCatOf(oldName), to = goalCatOf(g.name);
+        (state.finance.expenses || []).forEach(e => {
+          if (e && e.type === 'saving' && String(e.cat || '') === from) e.cat = to;
+        });
+      }
       commit(); break;
     }
     case 'invest-del': state.finance.invest = state.finance.invest.filter(x => x.id !== id); commit(); break;

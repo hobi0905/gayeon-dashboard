@@ -7,7 +7,7 @@ import { $, daysBetween, esc, fmtDateShort, fmtDot, isYM, todayISO, won } from '
 import { F_CELL, F_DATE, F_OPT } from '../lib/html.js';
 import { LOAN_RATE } from '../config/constants.js';
 import { state } from '../state/store.js';
-import { loanTotalPrincipal } from '../domain/finance.js';
+import { amtOf, goalSavedTotal, goalSavingSum, goalUsedEntries, loanTotalPrincipal } from '../domain/finance.js';
 import { loanChargeAt, loanDateIn, loanMonths, loanPayDay, loanRemainingTotal, loanRepayEnd, loanRowsOn, loansOf } from '../domain/loans.js';
 
 /* ───────────── 🏦 부채현황 (📈 투자 안 · 주식투자 아래) ───────────── */
@@ -129,10 +129,25 @@ export function debtSectionHtml() {
 }
 
 /* ───────────── 📈 투자 modal (재무목표 · 주식투자) ───────────── */
+/* 재무목표 카드 아래 작은 '모은 돈 사용' 메모 — 금액은 깎지 않고, 꺼내 쓴 내역만 조용히 보여준다 */
+export function goalUseNoteHtml(list, sum) {
+  const SHOW = 3;
+  const rows = (list || []).slice(0, SHOW);
+  return `<div class="goal-use">
+    <div class="gu-head">💸 모은 돈 사용 · 총 −₩${won(sum)}</div>
+    ${rows.map(e => `<div class="gu-row">
+      <span class="gu-date">${fmtDateShort(e.date)}</span>
+      <span class="gu-name">${esc(e.title || '지출')}</span>
+      <span class="gu-amt">−₩${won(amtOf(e))}</span>
+    </div>`).join('')}
+    ${(list || []).length > SHOW ? `<div class="gu-row more">외 ${list.length - SHOW}건 더</div>` : ''}
+  </div>`;
+}
 export function renderInvestModal() {
   const goals = state.finance.goals;
   const invest = state.finance.invest;
-  const savedSum = goals.reduce((s, g) => s + (Number(g.saved) || 0), 0);
+  /* 모은 금액 = 직접 적은 saved + 가계부 '[목표] 이름' 저축 전부(오늘·과거·미래 날짜 모두) */
+  const savedSum = goals.reduce((s, g) => s + goalSavedTotal(g), 0);
   const targetSum = goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
   const goalPct = targetSum > 0 ? Math.min(100, Math.round(savedSum / targetSum * 100)) : 0;
   return `
@@ -145,9 +160,11 @@ export function renderInvestModal() {
     <section class="sec">
       <div class="sec-head"><h3><span class="em">🏦</span>재무목표</h3><span class="sec-count">${goals.length}</span><span class="sec-note">목표 ₩${won(targetSum)}</span></div>
       ${goals.length ? goals.map(g => {
-        const target = Number(g.target) || 0, saved = Number(g.saved) || 0;
+        const target = Number(g.target) || 0, fromBook = goalSavingSum(g), saved = goalSavedTotal(g);
         const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
         const left = g.deadline ? daysBetween(todayISO(), g.deadline) : null;
+        const used = goalUsedEntries(g).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        const usedSum = used.reduce((s, e) => s + amtOf(e), 0);
         return `<div class="goal-card">
           <div class="goal-top">
             <span class="goal-name">${esc(g.name)}</span>
@@ -155,6 +172,7 @@ export function renderInvestModal() {
             <span class="goal-pct">${pct}%</span>
           </div>
           <div class="progress"><i style="width:${pct}%"></i></div>
+          ${fromBook ? `<div class="goal-from">🏦 가계부 저축 ＋₩${won(fromBook)} 포함</div>` : ''}
           <div class="goal-bot">
             <span>${g.deadline ? `기한 ${fmtDateShort(g.deadline)}${left != null ? ` · ${left >= 0 ? left + '일 남음' : Math.abs(left) + '일 지남'}` : ''}` : '기한 없음'}</span>
             <span>
@@ -162,6 +180,7 @@ export function renderInvestModal() {
               <button class="icon-x" data-act="fgoal-del" data-id="${g.id}">✕</button>
             </span>
           </div>
+          ${usedSum ? goalUseNoteHtml(used, usedSum) : ''}
         </div>`;
       }).join('') : '<div class="empty">목표를 세워보면 진행률이 여기에 차곡차곡 쌓여요</div>'}
       <form class="add-form" data-form="fgoal">

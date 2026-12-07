@@ -9,18 +9,27 @@ import { themeOf } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
 import { state } from '../state/store.js';
 import { categoryColor, categoryIcon, expenseCatOptions } from '../domain/categories.js';
-import { amtOf, entriesOn, financeCalendar, financeStats, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
+import { amtOf, entriesOn, financeCalendar, financeStats, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
 import { subCycleLabel, subStartLabel } from '../domain/subs.js';
 import { carryoverOn, finCarryOn } from '../domain/carryover.js';
 import { catPickerHtml } from './categorySheet.js';
 import { chartParts, financeMonthItems } from './financeDetailModal.js';
 
 export function moneyFormHtml(dateStr) {
+  /* 모은 돈 사용 — 재무목표가 있을 때만, 종류가 '지출'일 때만 보인다(수입·저축으로 바뀌면 숨김) */
+  const goals = (state.finance.goals || []).filter(g => g && g.name);
+  const goalField = goals.length
+    ? F_CELL(`모은 돈 사용 ${F_OPT}`, `<select class="in goal-from" name="fromGoalId" aria-label="모은 돈 사용">
+        <option value="">안 함 (일반 지출)</option>
+        ${goals.map(g => `<option value="${esc(g.id)}">${esc(g.name)}</option>`).join('')}
+      </select>`, 'w2 goal-use-fld')
+    : '';
   return `<form class="add-form money-form" data-form="expense" data-date="${dateStr}">
       ${F_CELL('내역', '<input class="in" name="title" placeholder="예: 점심 김밥" maxlength="50" autocomplete="off" required>', 'w2')}
       ${F_CELL('금액', '<input class="in num" name="amount" inputmode="numeric" placeholder="0" required>')}
       ${F_CELL('종류', `<select class="in money-type" name="type" aria-label="종류"><option value="expense">지출</option><option value="income">수입</option><option value="saving">저축</option></select>`)}
       <div class="fld cat-fld w2"><span>카테고리</span>${catPickerHtml('cat', expenseCatOptions(), '식비', 'expense')}</div>
+      ${goalField}
       <button class="btn primary" type="submit">추가</button>
     </form>`;
 }
@@ -35,8 +44,10 @@ export function finDayPanel() {
   const entries = entriesOn(ds).sort((a, b) => (a.id > b.id ? 1 : -1));
   const plans = plannedOn(ds);
   const inc = incomeOn(ds), spent = spentOn(ds), saved = savedOn(ds), carry = finCarryOn(ds);
+  const goalSpent = goalUsedOn(ds);
   const rawCarry = carryoverOn(ds);
   const head = [`수입 ₩${won(inc)}`, `지출 ₩${won(spent)}`];
+  if (goalSpent) head.push(`모은 돈 −₩${won(goalSpent)}`);
   if (saved) head.push(`저축 ↗₩${won(saved)}`);
   if (plans.length) head.push(`예정 −₩${won(plannedSum(ds))}`);
   if (carry) head.unshift(`잔액 ${carry > 0 ? '＋' : '−'}₩${won(Math.abs(carry))}`);
@@ -54,7 +65,7 @@ export function finDayPanel() {
     ${entries.length ? `<div class="row-list">${entries.map(e => `
       <div class="drow">
         ${isIncome(e) ? '<span class="tag income">수입</span>' : isSaving(e) ? '<span class="tag saving">저축</span>' : ''}
-        <span class="grow">${esc(e.title)} <span class="muted">${esc(e.cat || '기타')}${e.memo ? ' · ' + esc(e.memo) : ''}</span></span>
+        <span class="grow">${esc(e.title)} <span class="muted">${esc(e.cat || '기타')}${e.memo ? ' · ' + esc(e.memo) : ''}</span>${goalUsed(e) ? `<span class="gu-tag">🏦 ${esc(goalUsedName(e))}에서 사용</span>` : ''}</span>
         <span class="dday-pill ${moneyPillCls(e)}">${moneySign(e)}₩${won(amtOf(e))}</span>
         <button class="icon-x" data-act="exp-edit" data-id="${e.id}" title="수정">✏️</button>
         <button class="icon-x" data-act="exp-del" data-id="${e.id}" title="삭제">✕</button>
@@ -102,7 +113,10 @@ export function renderFinanceModal() {
       </button>
       <button class="stat spend stat-btn" data-act="fin-detail" data-kind="spend" title="이번 달 지출 상세 · 정기구독·구매예정·대출 포함">
         <div class="k">이번 달 지출<span class="stat-go">상세 ›</span></div><div class="v">−₩${won(st.spendTotal)}</div>
-        ${st.planned ? `<div class="stat-sub">${st.loan && st.planned > st.loan ? `예정 ${won(st.planned - st.loan)} · 대출 ${won(st.loan)} 포함` : st.loan ? `대출 ${won(st.loan)} 포함` : `예정 ${won(st.planned)} 포함`}</div>` : ''}
+        ${st.planned || st.goalUsed ? `<div class="stat-sub">${[
+          st.planned ? (st.loan && st.planned > st.loan ? `예정 ${won(st.planned - st.loan)} · 대출 ${won(st.loan)} 포함` : st.loan ? `대출 ${won(st.loan)} 포함` : `예정 ${won(st.planned)} 포함`) : '',
+          st.goalUsed ? `모은 돈 ${won(st.goalUsed)} 별도` : '',
+        ].filter(Boolean).join(' · ')}</div>` : ''}
       </button>
       <button class="stat saving stat-btn" data-act="fin-detail" data-kind="saving" title="이번 달 저축·투자 상세 · 카테고리 비율">
         <div class="k">저축<span class="stat-go">상세 ›</span></div><div class="v">↗₩${won(st.saved)}</div>
@@ -124,7 +138,7 @@ export function renderFinanceModal() {
       </div>
       <div class="sec-card">
         <div class="cal-title" id="finMonthLabel" style="font-size:13px;color:#8ba3b5;font-family:var(--font-num);margin-bottom:2px">
-          ${ui.finMonth.getFullYear()}년 ${ui.finMonth.getMonth() + 1}월 · ${themeOf(state) === 'xmas' ? '빨간=지출 · 초록=수입 · 금색=예정 · ↗저축 · ' : '파란=지출 · 초록=수입 · 주황=예정 · ↗저축 · '}${st.carryShown ? '잔액=이월' : '잔액 OFF'}
+          ${ui.finMonth.getFullYear()}년 ${ui.finMonth.getMonth() + 1}월 · ${themeOf(state) === 'xmas' ? '빨간=지출 · 초록=수입 · 금색=예정 · ↗저축 · ' : '파란=지출 · 초록=수입 · 주황=예정 · ↗저축 · '}${st.carryShown ? '잔액=이월' : '잔액 OFF'}${st.goalUsed ? ' · 🏦=모은 돈 사용' : ''}
         </div>
         ${financeCalendar()}
       </div>

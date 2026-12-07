@@ -479,6 +479,7 @@ ul{list-style:none;margin:0;padding:0;}
 .cal-plan{font-size:9.5px;font-family:var(--font-num);color:#b8925e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cal-save{font-size:9.5px;font-family:var(--font-num);font-weight:600;color:#4f8f86;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cal-carry{font-size:9.5px;font-family:var(--font-num);font-weight:600;color:#8b9aa7;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cal-goal{font-size:9.5px;font-family:var(--font-num);font-weight:600;color:#8a79b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .cal-more{font-size:9px;color:#b8c8d4;}
 
 .cal-legend{display:flex;flex-wrap:wrap;gap:10px 14px;margin-top:10px;font-size:10.5px;color:#9aabb8;align-items:center;}
@@ -518,8 +519,7 @@ ul{list-style:none;margin:0;padding:0;}
 .calx-cell .dnum{font-size:13.5px;}
 .calx-cell.today .dnum{width:22px;height:22px;font-size:12.5px;}
 .calx-cell .cal-chips .chip{font-size:10px;padding:2px 6px;line-height:1.4;}
-.calx-cell .cal-spend,.calx-cell .cal-income,.calx-cell .cal-plan,.calx-cell .cal-save,.calx-cell .cal-carry{font-size:10px;}
-.calx-cell .cal-more{font-size:9.5px;}
+.calx-cell .cal-spend,.calx-cell .cal-income,.calx-cell .cal-plan,.calx-cell .cal-save,.calx-cell .cal-carry,.calx-cell .cal-goal{font-size:10px;}.calx-cell .cal-more{font-size:9.5px;}
 .calx-cell.sel{border-color:#8fb9d9;background:linear-gradient(180deg,#f2f9ff,#e9f4fe);box-shadow:0 0 0 2px #dceeff inset;}
 .calx-day .sec-head h3{font-size:15px;}
 .calx-day .empty{font-size:13px;}
