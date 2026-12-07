@@ -794,7 +794,7 @@ a{color:#6f9dc2;}
   letter-spacing:-.01em;line-height:1.35;word-break:keep-all;
 }
 .fg-goal .v em{font-style:normal;font-size:12.5px;font-weight:600;color:#6f9dc2;margin-left:1px;}
-.fg-goal .d{font-size:11.5px;color:#a6b8c6;line-height:1.55;word-break:keep-all;}
+.fg-goal .d{font-size:11.5px;color:#a6b8c6;line-height:1.55;word-break:keep-all;text-wrap:balance;}
 
 .fg-fold{display:flex;gap:5px;flex:none;}
 .fg-stages{display:flex;flex-direction:column;gap:9px;}
@@ -892,7 +892,7 @@ a{color:#6f9dc2;}
   margin-top:3px;padding:13px 12px;border-radius:14px;text-align:center;
   font-family:var(--font-serif);font-size:15px;font-weight:700;color:#4a7593;
   background:linear-gradient(160deg,#f1f9ff,#fdfeff);border:1px solid #e6f2fc;
-  letter-spacing:-.01em;word-break:keep-all;
+  letter-spacing:-.01em;word-break:keep-all;text-wrap:balance;
 }
 .fg-foot{font-size:11px;color:#b6c4d0;text-align:center;letter-spacing:.01em;}
 
@@ -928,5 +928,5 @@ a{color:#6f9dc2;}
   .fg-flag{margin-top:0;}
   .fg-debt{padding:10px 12px;}
   .fg-rule{font-size:14px;padding:8px 10px;}
-  .fg-motto{font-size:14px;padding:12px 10px;}
+  .fg-motto{font-size:13.5px;line-height:1.7;padding:12px 10px;}
 }
