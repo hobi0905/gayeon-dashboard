@@ -129,12 +129,17 @@ export function debtSectionHtml() {
 }
 
 /* ───────────── 📈 투자 modal (재무목표 · 주식투자) ───────────── */
-/* 재무목표 카드 아래 작은 '모은 돈 사용' 메모 — 금액은 깎지 않고, 꺼내 쓴 내역만 조용히 보여준다 */
-export function goalUseNoteHtml(list, sum) {
+/* 재무목표 카드 아래 작은 '모은 돈 사용' 메모 — 금액은 깎지 않고, 꺼내 쓴 내역만 조용히 보여준다
+   헤더 오른쪽에는 이 목표에 남은 돈(모은 금액 − 사용 합계)을 함께 적는다. 모은 금액·달성률은 그대로 둔다 */
+export function goalUseNoteHtml(list, sum, saved) {
   const SHOW = 3;
   const rows = (list || []).slice(0, SHOW);
+  const remaining = (Number(saved) || 0) - (Number(sum) || 0);
   return `<div class="goal-use">
-    <div class="gu-head">💸 모은 돈 사용 · 총 −₩${won(sum)}</div>
+    <div class="gu-head">
+      <span class="gu-sum">💸 모은 돈 사용 · 총 −₩${won(sum)}</span>
+      <span class="gu-left${remaining < 0 ? ' neg' : ''}">남은 돈 ${remaining < 0 ? '−' : ''}₩${won(Math.abs(remaining))}</span>
+    </div>
     ${rows.map(e => `<div class="gu-row">
       <span class="gu-date">${fmtDateShort(e.date)}</span>
       <span class="gu-name">${esc(e.title || '지출')}</span>
@@ -180,7 +185,7 @@ export function renderInvestModal() {
               <button class="icon-x" data-act="fgoal-del" data-id="${g.id}">✕</button>
             </span>
           </div>
-          ${usedSum ? goalUseNoteHtml(used, usedSum) : ''}
+          ${usedSum ? goalUseNoteHtml(used, usedSum, saved) : ''}
         </div>`;
       }).join('') : '<div class="empty">목표를 세워보면 진행률이 여기에 차곡차곡 쌓여요</div>'}
       <form class="add-form" data-form="fgoal">

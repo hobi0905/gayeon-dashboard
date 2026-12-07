@@ -171,6 +171,10 @@ const pad = n => String(n).padStart(2, '0');
   ok(!!useBox, '목표 카드 아래 사용 메모 영역');
   ok(!!useBox && useBox.textContent.includes('💸 모은 돈 사용') && useBox.textContent.includes('총 −₩100,000'), '사용 메모에 총액', useBox && useBox.textContent.replace(/\s+/g, ' '));
   ok(!!useBox && useBox.textContent.includes('고시원 예약금') && useBox.textContent.includes(`${now.getMonth() + 1}/${now.getDate()}`), '사용 메모에 날짜·내역', useBox && useBox.textContent.replace(/\s+/g, ' '));
+  const leftAmt = () => useBox && useBox.querySelector('.gu-left');
+  ok(!!leftAmt() && leftAmt().textContent.includes('남은 돈 ₩800,000'), '사용 메모 헤더에 남은 돈(모은 900,000 − 사용 100,000, 가계부 저축 포함)', leftAmt() && leftAmt().textContent);
+  ok(!!leftAmt() && !leftAmt().classList.contains('neg'), '남은 돈이 플러스면 경고 표시 없음', leftAmt() && leftAmt().className);
+  ok(!!useBox && useBox.querySelector('.gu-head .gu-sum').textContent.includes('💸 모은 돈 사용 · 총 −₩100,000'), '헤더 왼쪽 총액 표시 유지', useBox && useBox.querySelector('.gu-sum').textContent);
 
   /* 다른 목표에서 쓴 지출은 이 목표의 메모에 섞이지 않는다 */
   st.finance.goals.push({ id: 'g-other', name: '서울 여행 자금', target: 300000, saved: 0, deadline: '' });
@@ -221,7 +225,23 @@ const pad = n => String(n).padStart(2, '0');
   click($('[data-act="open-invest"]'));
   await tick();
   ok(goalCard().textContent.includes('총 −₩120,000'), '사용 메모 총액이 120,000으로 바뀜', goalCard().querySelector('.goal-use') && goalCard().querySelector('.goal-use').textContent.replace(/\s+/g, ' '));
+  ok(goalCard().querySelector('.gu-left').textContent.includes('남은 돈 ₩780,000'), '수정하면 남은 돈도 780,000으로 갱신', goalCard().querySelector('.gu-left').textContent);
   ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent), '수정 후에도 목표 모은 금액 그대로');
+
+  /* 남은 돈이 마이너스면 −₩로 강조(경고 색) */
+  st.finance.expenses.push({ id: 'u-neg', date: todayDS, type: 'expense', title: '초과 사용', amount: 900000, cat: '기타', fromGoalId: 'g-test' });
+  GD.renderAll();
+  const negLeft = goalCard().querySelector('.gu-left');
+  ok(!!negLeft && negLeft.classList.contains('neg'), '모은 돈보다 많이 쓰면 남은 돈이 경고 표시', negLeft && negLeft.className);
+  ok(!!negLeft && negLeft.textContent.replace(/\s+/g, ' ').trim() === '남은 돈 −₩120,000', '남은 돈이 음수면 −₩로 표시', negLeft && negLeft.textContent.replace(/\s+/g, ' '));
+  ok(/₩900,000 \/ ₩1,000,000/.test(goalCard().textContent) && goalCard().querySelector('.goal-pct').textContent.trim() === '90%',
+    '초과 사용해도 목표 모은 금액·달성률은 그대로', goalCard().textContent.replace(/\s+/g, ' ').slice(0, 90));
+  const invTop = $$('#modalBody .stat-row .stat');
+  ok(invTop[1].querySelector('.v').textContent.includes('900,000') && invTop[2].querySelector('.v').textContent.includes('90'),
+    '상단 총 모은 금액·달성률도 그대로', `${invTop[1].querySelector('.v').textContent} / ${invTop[2].querySelector('.v').textContent}`);
+  st.finance.expenses = st.finance.expenses.filter(e => e.id !== 'u-neg');
+  GD.renderAll();
+  ok(goalCard().querySelector('.gu-left').textContent.includes('남은 돈 ₩780,000'), '초과 사용을 지우면 남은 돈 원래대로', goalCard().querySelector('.gu-left').textContent);
 
   /* ───────────── 5. 수정 창에서 목표 연결 해제 → 일반 지출 ───────────── */
   console.log('▸ 모은 돈 사용 해제');
