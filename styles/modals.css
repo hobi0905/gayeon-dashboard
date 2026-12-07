@@ -491,7 +491,11 @@ body[data-theme="xmas"] .cat-sheet-head b{color:#3f5045;}
 .goal-from{font-size:11.5px;color:#7f97a9;line-height:1.4;}
 /* 모은 돈 사용 메모 — 목표 금액은 그대로 두고 꺼내 쓴 내역만 작게 */
 .goal-use{background:#faf8fe;border:1px solid #f0eaf9;border-radius:10px;padding:7px 9px;display:flex;flex-direction:column;gap:3px;}
-.gu-head{font-size:11.5px;font-weight:600;color:#7c6aa8;font-family:var(--font-num);}
+.gu-head{display:flex;align-items:baseline;justify-content:space-between;gap:2px 8px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:#7c6aa8;font-family:var(--font-num);}
+/* 헤더 왼쪽 총액 · 오른쪽 '남은 돈' — 좁아지면 오른쪽이 다음 줄로 내려가 오른쪽 정렬을 지킨다 */
+.gu-sum{min-width:0;white-space:nowrap;}
+.gu-left{margin-left:auto;flex:none;white-space:nowrap;font-weight:700;color:#4f8f7a;letter-spacing:-.01em;}
+.gu-left.neg{color:#c2564f;}
 .gu-row{display:flex;align-items:baseline;gap:6px;font-size:11.5px;color:#8b7ba8;line-height:1.45;min-width:0;}
 .gu-date{font-family:var(--font-num);color:#a294b8;flex:none;}
 .gu-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}

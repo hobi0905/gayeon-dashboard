@@ -305,6 +305,8 @@ body[data-theme="xmas"] .goal-bot{color:#ac9a85;}
 body[data-theme="xmas"] .goal-from{color:#8a7458;}
 body[data-theme="xmas"] .goal-use{background:#fdf9f1;border-color:#f0e6d4;}
 body[data-theme="xmas"] .gu-head,body[data-theme="xmas"] .gu-amt{color:#98794a;}
+body[data-theme="xmas"] .gu-left{color:#3f6b55;}
+body[data-theme="xmas"] .gu-left.neg{color:#a9373f;}
 body[data-theme="xmas"] .gu-row{color:#9d8767;}
 body[data-theme="xmas"] .gu-date{color:#b7a68c;}
 body[data-theme="xmas"] .gu-tag{background:#f8f0e2;color:#98794a;}
