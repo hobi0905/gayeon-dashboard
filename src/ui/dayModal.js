@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════ */
 import { $, esc, won } from '../lib/helpers.js';
 import { F_CELL, F_OPT } from '../lib/html.js';
-import { amtOf, entriesOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, savedOn, spentOn } from '../domain/finance.js';
+import { amtOf, entriesOn, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, savedOn, spentOn } from '../domain/finance.js';
 import { carryoverOn } from '../domain/carryover.js';
 import { eventsOn, examsOn } from '../domain/calendar.js';
 import { moneyFormHtml } from './finance.js';
@@ -41,7 +41,7 @@ export function renderDayModal(dateStr) {
     </section>
 
     <section class="sec">
-      <div class="sec-head"><h3><span class="em">🪙</span>수입 · 지출 · 저축</h3><span class="sec-count">${[`수입 ₩${won(incomeOn(ds))}`, `지출 ₩${won(spentOn(ds))}`, carry ? `잔액 ${carry > 0 ? '＋' : '−'}₩${won(Math.abs(carry))}` : '', savedOn(ds) ? `저축 ₩${won(savedOn(ds))}` : ''].filter(Boolean).join(' · ')}</span></div>
+      <div class="sec-head"><h3><span class="em">🪙</span>수입 · 지출 · 저축</h3><span class="sec-count">${[`수입 ₩${won(incomeOn(ds))}`, `지출 ₩${won(spentOn(ds))}`, goalUsedOn(ds) ? `모은 돈 ₩${won(goalUsedOn(ds))}` : '', carry ? `잔액 ${carry > 0 ? '＋' : '−'}₩${won(Math.abs(carry))}` : '', savedOn(ds) ? `저축 ₩${won(savedOn(ds))}` : ''].filter(Boolean).join(' · ')}</span></div>
       ${carry ? `<div class="row-list"><div class="drow" style="border-style:dashed">
         <span class="tag carry">잔액</span>
         <span class="grow">지난달 잔액 이월 <span class="muted">자동 계산</span></span>
@@ -50,7 +50,7 @@ export function renderDayModal(dateStr) {
       ${exps.length ? `<div class="row-list">${exps.map(e => `
         <div class="drow">
           ${isIncome(e) ? '<span class="tag income">수입</span>' : isSaving(e) ? '<span class="tag saving">저축</span>' : ''}
-          <span class="grow">${esc(e.title)} <span class="muted">${esc(e.cat || '기타')}${e.memo ? ' · ' + esc(e.memo) : ''}</span></span>
+          <span class="grow">${esc(e.title)} <span class="muted">${esc(e.cat || '기타')}${e.memo ? ' · ' + esc(e.memo) : ''}</span>${goalUsed(e) ? `<span class="gu-tag">🏦 ${esc(goalUsedName(e))}에서 사용</span>` : ''}</span>
           <span class="dday-pill ${moneyPillCls(e)}">${moneySign(e)}₩${won(amtOf(e))}</span>
           <button class="icon-x" data-act="exp-edit" data-id="${e.id}" title="수정">✏️</button>
           <button class="icon-x" data-act="exp-del" data-id="${e.id}" title="삭제">✕</button>

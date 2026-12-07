@@ -78,7 +78,12 @@ export function askPrompt(opts) {
     const control = f => {
       const attrs = `name="${esc(f.key)}" ${f.inputmode ? `inputmode="${esc(f.inputmode)}"` : ''}`;
       if (f.type === 'category') return catPickerHtml(f.key, f.options || expenseCatOptions(), f.value, f.kind || 'expense');
-      if (f.type === 'select') return `<select class="in" ${attrs}>${(f.options || []).map(o => `<option ${o === f.value ? 'selected' : ''}>${esc(o)}</option>`).join('')}</select>`;
+      if (f.type === 'select') return `<select class="in" ${attrs}>${(f.options || []).map(o => {
+        /* '{value, label}' 로 넘기면 저장값과 보이는 이름을 따로 둘 수 있다 (예: 재무목표 id ↔ 이름) */
+        const val = o && typeof o === 'object' ? String(o.value == null ? '' : o.value) : String(o == null ? '' : o);
+        const label = o && typeof o === 'object' ? (o.label == null ? val : o.label) : val;
+        return `<option value="${esc(val)}" ${val === String(f.value == null ? '' : f.value) ? 'selected' : ''}>${esc(label)}</option>`;
+      }).join('')}</select>`;
       if (f.type === 'date') return `<span class="date-shell is-empty" data-ph="날짜 선택"><input class="in" type="date" ${attrs} value="${esc(f.value == null ? '' : f.value)}"></span>`;
       if (f.type === 'textarea') return `<textarea class="in" ${attrs} rows="${Number(f.rows) || 3}" placeholder="${esc(f.placeholder || '')}" maxlength="${Number(f.maxlength) || 2000}">${esc(f.value == null ? '' : f.value)}</textarea>`;
       return `<input class="in" ${attrs} type="${esc(f.type || 'text')}" value="${esc(f.value == null ? '' : f.value)}" placeholder="${esc(f.placeholder || '')}">`;
@@ -87,9 +92,10 @@ export function askPrompt(opts) {
     const fieldHtml = f => {
       const wide = f.full || f.type === 'date' || f.type === 'textarea';
       const cls = `pf${f.type === 'date' ? ' date' : ''}${wide ? ' full' : ''}`;
+      const hid = f.hidden ? ' hidden' : '';
       /* 카테고리 타일은 단추를 품으므로 label 대신 div로 감싼다 (label 클릭이 숨은 select를 건드리지 않도록) */
-      if (f.type === 'category') return `<div class="${cls}"><span>${esc(f.label || '')}</span>${control(f)}</div>`;
-      return `<label class="${cls}">
+      if (f.type === 'category') return `<div class="${cls}"${hid}><span>${esc(f.label || '')}</span>${control(f)}</div>`;
+      return `<label class="${cls}"${hid}>
         <span>${esc(f.label || '')}</span>
         ${control(f)}
       </label>`;

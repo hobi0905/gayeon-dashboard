@@ -29,14 +29,62 @@ export function incomesOn(dateStr) {
 export function savingsOn(dateStr) {
   return entriesOn(dateStr).filter(e => isSaving(e));
 }
+/* 생활비 지출 — '모은 돈 사용'(재무목표에서 꺼내 쓴 지출)은 여기서 빼고 따로 센다.
+   그 돈은 저축할 때 이미 이번 달 잔액에서 빠져나갔기 때문에 또 지출로 빼면 두 번 빠진다. */
 export function spentOn(dateStr) {
-  return expensesOn(dateStr).reduce((s, e) => s + amtOf(e), 0);
+  return expensesOn(dateStr).filter(e => !goalUsed(e)).reduce((s, e) => s + amtOf(e), 0);
 }
 export function incomeOn(dateStr) {
   return incomesOn(dateStr).reduce((s, e) => s + amtOf(e), 0);
 }
 export function savedOn(dateStr) {
   return savingsOn(dateStr).reduce((s, e) => s + amtOf(e), 0);
+}
+
+/* ───────────── 재무목표 ↔ 가계부 연동 ─────────────
+   · 저축 카테고리 '[목표] 이름' 으로 넣은 저축 = 그 재무목표로 모은 돈
+   · fromGoalId 가 붙은 지출 = 그 재무목표의 모은 돈에서 꺼내 쓴 돈
+   저축은 오늘·과거·미래 날짜를 가리지 않고 전부 '모은 금액'에 더한다(미래 날짜로 미리 넣은 저축도 바로 반영). */
+export const GOAL_CAT_PREFIX = '[목표] ';
+export const goalCatOf = name => GOAL_CAT_PREFIX + String(name == null ? '' : name);
+export function goalById(id) {
+  const key = String(id == null ? '' : id);
+  if (!key) return null;
+  return ((state.finance && state.finance.goals) || []).find(g => g && String(g.id) === key) || null;
+}
+/* 투자 탭 카드의 '모은 금액' = 직접 적은 saved + 가계부에서 '[목표] 이름'으로 넣은 저축 전부 */
+export function goalSavingEntries(goal) {
+  if (!goal) return [];
+  const cat = goalCatOf(goal.name);
+  return (state.finance.expenses || []).filter(e => e && e.type === 'saving' && String(e.cat || '') === cat);
+}
+export function goalSavingSum(goal) {
+  return goalSavingEntries(goal).reduce((s, e) => s + amtOf(e), 0);
+}
+export function goalSavedTotal(goal) {
+  return (Number(goal && goal.saved) || 0) + goalSavingSum(goal);
+}
+/* 그 목표에서 꺼내 쓴 지출 (날짜 가리지 않음 · 투자 탭 사용 메모) */
+export function goalUsedEntries(goal) {
+  if (!goal) return [];
+  return (state.finance.expenses || []).filter(e => e && !isIncome(e) && !isSaving(e) && String(e.fromGoalId || '') === String(goal.id));
+}
+export function goalUsedSum(goal) {
+  return goalUsedEntries(goal).reduce((s, e) => s + amtOf(e), 0);
+}
+/* 지출 내역 하나가 '모은 돈 사용'인지 — 목표가 나중에 지워져도 표시는 그대로 살린다
+   (그 돈은 저축 때 이미 잔액에서 빠졌으니 다시 지출로 빼면 두 번 빠진다) */
+export function goalUsed(e) {
+  if (!e || isIncome(e) || isSaving(e)) return false;
+  return !!String(e.fromGoalId || '');
+}
+export function goalUsedName(e) {
+  if (!goalUsed(e)) return '';
+  const g = goalById(e.fromGoalId);
+  return g ? g.name : '모은 돈';
+}
+export function goalUsedOn(dateStr) {
+  return entriesOn(dateStr).filter(e => goalUsed(e)).reduce((s, e) => s + amtOf(e), 0);
 }
 
 export function loanTotalPrincipal() {
@@ -77,6 +125,8 @@ export function financeStats() {
   return {
     income, spent: flow.spent, saved: flow.saved, planned: flow.planned, loan,
     spendTotal: flow.spendTotal, carry, carryRaw, carryShown: carryShown(),
+    /* 모은 돈 사용(재무목표에서 꺼내 쓴 지출) — 잔액에서 빼지 않고 따로 보여준다 */
+    goalUsed: flow.goalUsed || 0,
     /* 수입 − 이번 달 지출(예정·대출 포함) − 이번 달 저축·투자 */
     balance: income - flow.spendTotal - flow.saved,
   };
@@ -89,7 +139,7 @@ export function financeCalendar() {
   const cells = monthCells(y, m).map(d => {
     if (!d) return '<span></span>';
     const ds = isoOf(d);
-    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = finCarryOn(ds);
+    const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = finCarryOn(ds), gu = goalUsedOn(ds);
     const cls = ['fcal-day', ds === tISO ? 'today' : '', ds === ui.finSel ? 'sel' : ''].join(' ');
     return `<button class="${cls}" data-act="fin-day" data-date="${ds}">
       <span class="dn">${d.getDate()}</span>
@@ -97,6 +147,7 @@ export function financeCalendar() {
       ${inc ? `<span class="inc">+${won(inc)}</span>` : ''}
       ${sp ? `<span class="sp">-${won(sp)}</span>` : ''}
       ${sv ? `<span class="sv">↗${won(sv)}</span>` : ''}
+      ${gu ? `<span class="gu">🏦${won(gu)}</span>` : ''}
       ${pl ? `<span class="pl">-${won(pl)}</span>` : ''}
     </button>`;
   }).join('');

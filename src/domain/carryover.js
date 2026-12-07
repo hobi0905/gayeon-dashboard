@@ -5,7 +5,7 @@
    ══════════════════════════════════════════════════════ */
 import { $, daysInMonth, pad2, parseISO } from '../lib/helpers.js';
 import { state } from '../state/store.js';
-import { amtOf, isIncome, isSaving, plannedSum } from './finance.js';
+import { amtOf, goalUsed, isIncome, isSaving, plannedSum } from './finance.js';
 
 /* ───────────── 지난달 잔액 이월 ─────────────
    매달 1일에 전달 잔액을 '잔액' 카테고리(수입)로 얹는다. 저장하지 않고 그때그때 계산하며,
@@ -25,14 +25,16 @@ export function monthPlanned(y, m) {
 }
 export function monthFlow(y, m) {
   const prefix = monthPrefix(y, m);
-  let income = 0, spent = 0, saved = 0;
+  let income = 0, spent = 0, saved = 0, goalSpent = 0;
   state.finance.expenses.filter(e => e && String(e.date || '').startsWith(prefix)).forEach(e => {
     if (isIncome(e)) income += amtOf(e);
     else if (isSaving(e)) saved += amtOf(e);
+    /* 재무목표의 모은 돈으로 낸 지출은 생활비 지출·잔액에서 빼지 않고 따로 센다 */
+    else if (goalUsed(e)) goalSpent += amtOf(e);
     else spent += amtOf(e);
   });
   const planned = monthPlanned(y, m);
-  return { income, spent, saved, planned, spendTotal: spent + planned };
+  return { income, spent, saved, planned, spendTotal: spent + planned, goalUsed: goalSpent };
 }
 export function monthHasData(y, m) {
   const prefix = monthPrefix(y, m);

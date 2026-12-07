@@ -890,7 +890,12 @@ const gotoHomeCalendar = dateStr => {
 
   click($('[data-act="modal-close"]'));
   click($('[data-act="open-finance"]'));
-  ok(!$('#modalBody').textContent.includes('재무목표') && !$('#modalBody').textContent.includes('주식투자') && !$('#modalBody').textContent.includes('테스트 비상금'), '가계부 모달에서는 재무목표·투자 완전 제거');
+  const finBody = $('#modalBody');
+  const goalOptNames = Array.from(finBody.querySelectorAll('select[name="fromGoalId"] option')).map(o => o.textContent.trim());
+  ok(!finBody.textContent.includes('재무목표') && !finBody.textContent.includes('주식투자'), '가계부 모달에는 재무목표·투자 섹션 없음');
+  /* 재무목표 이름은 지출 폼의 '모은 돈 사용' 선택지로만 보인다 (투자 섹션이 아니라) */
+  ok(!finBody.querySelector('[data-form="fgoal"]') && !finBody.querySelector('[data-form="invest"]') && goalOptNames.includes('테스트 비상금'),
+    '재무목표 이름은 지출 폼의 모은 돈 사용 선택지로만 보임', goalOptNames.join(','));
   ok($('#modalBody').textContent.includes('가계부 캘린더') && $('#modalBody').textContent.includes('정기구독 관리'), '가계부에는 캘린더·정기구독만');
   const savedFin = JSON.parse(w.localStorage.getItem('gayeon_dashboard_v3') || 'null');
   ok(!!savedFin && savedFin.finance.goals.some(g => g.name === '테스트 비상금') && savedFin.finance.invest.some(v => v.name === '테스트 배당주'), '저장 데이터에 goals·invest 키 유지(호환)');
