@@ -95,7 +95,7 @@
 npm install
 
 # 테스트 (9개 스위트)
-npm test          # smoke(457) · sync(9) · loans(100) · categories(82) · carry(47) · photo(44) · study-calendar(71) · goal-link(65) · modules(24)
+npm test          # smoke(457) · sync(9) · loans(100) · categories(82) · carry(47) · photo(44) · study-calendar(71) · goal-link(68) · modules(24)
 ```
 
 - 빌드 과정 없음. GitHub Pages에서 `index.html`이 `src/main.js`를 ES 모듈로 그대로 불러옵니다.
