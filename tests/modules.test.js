@@ -155,7 +155,7 @@ function namedImports(code) {
   const $ = s => w.document.querySelector(s);
   const $$ = s => Array.from(w.document.querySelectorAll(s));
   ok(!!w.__GD, 'ESM 부팅 후 window.__GD 노출');
-  ok(!!$('#pageTitle') && $$('.nav-btn').length === 5, '홈 화면 렌더 (타이틀·네비 5개)');
+  ok(!!$('#pageTitle') && $$('.nav-btn').length === 6, '홈 화면 렌더 (타이틀·네비 6개)');
   ok(!!$('#ddayCard .dday-num'), 'D-DAY 카드 렌더');
   ok($$('.cal-cell:not(.out)').length >= 28, '홈 캘린더 렌더');
   ok(w.__GD.state && w.__GD.state.v === 3, '상태 로드 (v3)');
@@ -180,6 +180,10 @@ function namedImports(code) {
   ok(!!$('#calxMonth') && $$('#calxGrid .calx-cell').length >= 28, '큰 캘린더 모달 열림');
   click($('[data-act="calx-next"]'));
   ok(!!$('#calxMonth'), '큰 캘린더 월 이동');
+  click($('[data-act="modal-close"]'));
+  click($('[data-act="open-finalgoal"]'));
+  ok(!$('#modalRoot').hidden && /최종재무목표/.test($('#modalTitle').textContent), '최종재무목표 모달 열림 (ESM 경로)', $('#modalTitle').textContent);
+  ok($$('#modalBody .fg-stage').length === 4 && $('#modalBody').textContent.includes('KCB 728점'), '최종재무목표 4단계·수치 렌더');
   click($('[data-act="modal-close"]'));
 
   ok(errors.length === 0, '콘솔 에러 없음', errors.slice(0, 3).join(' | '));
