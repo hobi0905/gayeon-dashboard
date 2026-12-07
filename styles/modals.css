@@ -834,7 +834,7 @@ a{color:#6f9dc2;}
 .fg-bullets{display:flex;flex-direction:column;gap:7px;}
 .fg-bullet{
   position:relative;padding-left:13px;font-size:14.5px;line-height:1.66;color:#4a6276;
-  word-break:keep-all;overflow-wrap:break-word;
+  word-break:keep-all;overflow-wrap:break-word;text-wrap:pretty;
 }
 .fg-bullet::before{
   content:'';position:absolute;left:1px;top:.68em;width:5px;height:5px;border-radius:50%;
@@ -865,9 +865,9 @@ a{color:#6f9dc2;}
 }
 .fg-debt.done .amt{background:#eef7f0;color:#5c9375;}
 .fg-debt.saving .amt{background:#edf7f4;color:#4b8578;}
-.fg-debt-st{font-size:12.5px;color:#7d95a7;line-height:1.55;word-break:keep-all;}
+.fg-debt-st{font-size:12.5px;color:#7d95a7;line-height:1.55;word-break:keep-all;text-wrap:pretty;}
 .fg-debt-st b{color:#4a7593;font-weight:700;}
-.fg-debt-d{font-size:11.5px;color:#a2b3c0;line-height:1.6;word-break:keep-all;}
+.fg-debt-d{font-size:11.5px;color:#a2b3c0;line-height:1.6;word-break:keep-all;text-wrap:pretty;}
 .fg-debt-d b{color:#7d95a7;font-weight:600;}
 .fg-note{
   font-size:11.5px;color:#a3b3c0;line-height:1.65;background:#fbfdff;
@@ -879,7 +879,7 @@ a{color:#6f9dc2;}
 .fg-rule{
   display:flex;gap:9px;align-items:flex-start;padding:9px 11px;
   background:#fbfdff;border:1px solid #eef6fc;border-radius:12px;
-  font-size:14.5px;line-height:1.62;color:#4a6276;word-break:keep-all;
+  font-size:14.5px;line-height:1.62;color:#4a6276;word-break:keep-all;text-wrap:pretty;
 }
 .fg-rule-n{
   flex:none;width:20px;height:20px;border-radius:7px;background:#e8f3fd;
