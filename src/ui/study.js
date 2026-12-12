@@ -40,7 +40,7 @@ export function goalSection(scope) {
 }
 
 /* ───────────── 📅 STUDY 캘린더 · 일별 목표 ───────────── */
-/* state.study.daily = { '2026-12-07': { title, items: [{ id, text, done }] } } */
+/* state.study.daily = { '2026-12-13': { title, items: [{ id, text, done }] } } */
 export const studyDayOf = ds => ((state.study.daily || {})[ds] || null);
 
 /* 그날의 체크 현황 — 캘린더 칸·진행률 바·개수 표시가 같은 숫자를 쓴다 */
@@ -58,7 +58,7 @@ export function ensureStudyDay(ds) {
   return day;
 }
 
-/* 한 달 합계 — 머리말의 '12일 · 21/66' */
+/* 한 달 합계 — 머리말의 '7일 · 0/14' */
 export function studyMonthStats(y, m) {
   const prefix = `${y}-${pad2(m + 1)}-`;
   let days = 0, done = 0, total = 0;
