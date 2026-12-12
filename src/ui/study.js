@@ -159,7 +159,7 @@ export function studyCalendarSection() {
       <div class="stud-grid" id="studGrid">${monthCells(y, m).map(studyCellHtml).join('')}</div>
       <div class="stud-legend">
         <span><i class="stud-dot"></i>체크한 만큼 채워져요</span>
-        <span class="stud-legend-note">컴활 2급 필기 12일 계획이 들어 있어요 · 자유롭게 고치고 지워도 돼요</span>
+        <span class="stud-legend-note">컴활 2급 필기 계획이 들어 있어요 · 자유롭게 고치고 지워도 돼요</span>
       </div>
     </div>
     ${studyDayPanelHtml()}
