@@ -23,7 +23,7 @@ export function normalize(s) {
   const study = s.study || {};
   out.study = Object.assign({ month: [], week: [], today: [], exams: [] }, study);
   out.study.daily = normalizeStudyDaily(study.daily);
-  /* 12일 계획(2026-12-07~18)은 처음 한 번만 채운다 — 그 뒤에는 사용자가 고치고 지운 그대로 둔다 */
+  /* D-6 계획(2026-12-13~19)은 처음 한 번만 채운다 — 그 뒤에는 사용자가 고치고 지운 그대로 둔다 */
   out.study.dailySeeded = true;
   if (!study.dailySeeded) mergeStudyDailySeed(out.study.daily);
   out.finance = Object.assign({ expenses: [], goals: [], invest: [], subs: [], planned: [], customCategories: [] }, s.finance || {});
