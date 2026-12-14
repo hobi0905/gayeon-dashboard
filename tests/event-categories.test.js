@@ -156,6 +156,9 @@ function yellowish(sel) {
   ok(ag.includes('친구 만나기'), '전체 보기로 돌아오면 개인일정 다시 보임');
   ok(!$('#calxLegend [data-cat=""]'), '전체 보기 단추 사라짐');
 
+  console.log('▸ 홈 캘린더 범례 — 정적 HTML');
+  ok(/<i class="dotc admin"><\/i>생활•행정/.test(html), 'index.html 홈 범례에 생활•행정 점');
+
   console.log('▸ CSS — 두 테마의 노란색 생활•행정');
   ok(hasRule(/\.chip\.admin\{/), '.chip.admin 규칙');
   ok(hasRule(/\.dotc\.admin\{/), '.dotc.admin 규칙');
