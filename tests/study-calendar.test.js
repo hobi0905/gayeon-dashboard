@@ -37,9 +37,9 @@ async function makeDom(prepare) {
   return new Promise(res => setTimeout(() => res(w), 80));
 }
 
-/* 컴활 2급 필기 D-6 계획 — 12/13(D-6) ~ 12/19(D-Day), 하루 2개씩 14개 */
+/* 컴활 2급 필기 D-6 계획 — 12/13(D-6) ~ 12/19(D-Day), 12/13 은 1개·12/14 는 3개·나머지는 2개씩 = 14개 */
 const PLAN = [
-  ['2026-12-13', 2], ['2026-12-14', 2], ['2026-12-15', 2], ['2026-12-16', 2],
+  ['2026-12-13', 1], ['2026-12-14', 3], ['2026-12-15', 2], ['2026-12-16', 2],
   ['2026-12-17', 2], ['2026-12-18', 2], ['2026-12-19', 2],
 ];
 
@@ -90,11 +90,17 @@ const PLAN = [
   ok(PLAN.every(([ds]) => !!st.study.daily[ds]), '12/13~12/19 7일이 모두 들어 있음', Object.keys(st.study.daily).join(','));
   ok(!Object.keys(st.study.daily).some(ds => ds < '2026-12-13'), '옛 계획(12/07~12/12)은 남지 않음', Object.keys(st.study.daily).sort().join(','));
   ok(totalItems === 14, 'D-6 계획 할 일 14개', totalItems);
-  ok(st.study.daily['2026-12-13'].items.length === 2, 'D-6 은 2개');
-  ok(st.study.daily['2026-12-13'].title === 'D-6 · 휴무 · 개념 1일차 (1.5~2시간)', 'D-6 제목', st.study.daily['2026-12-13'].title);
+  ok(st.study.daily['2026-12-13'].items.length === 1, 'D-6 은 1개(숏폼 완주)');
+  ok(st.study.daily['2026-12-13'].title === 'D-6 · 휴무 · 숏폼 10단계 완료', 'D-6 제목', st.study.daily['2026-12-13'].title);
+  ok(st.study.daily['2026-12-14'].title === 'D-5 · 휴무(LH 접수) · 개념 2일차', 'D-5 제목', st.study.daily['2026-12-14'].title);
   ok(st.study.daily['2026-12-19'].title.includes('14:50 부평상공회의소'), 'D-Day 제목');
-  ok(st.study.daily['2026-12-13'].items[0].text.includes('10단계 숏폼'), 'D-6 첫 할 일 문구');
-  ok(st.study.daily['2026-12-13'].items[0].done === false, '처음엔 모두 체크 해제');
+  ok(st.study.daily['2026-12-13'].items[0].text === '미니앱 「10단계 숏폼」 1~10단계(70장) 완주', 'D-6 할 일 문구', st.study.daily['2026-12-13'].items[0].text);
+  ok(st.study.daily['2026-12-13'].items[0].done === true, 'D-6 숏폼 완주는 이미 체크');
+  ok(st.study.daily['2026-12-14'].items[0].text === '1과목 요약본 PDF 완독', 'D-5 첫 할 일 문구', st.study.daily['2026-12-14'].items[0].text);
+  ok(st.study.daily['2026-12-14'].items[0].done === true, 'D-5 1과목 요약본 완독도 이미 체크');
+  ok(st.study.daily['2026-12-14'].items.slice(1).every(i => i.done === false), 'D-5 나머지 2개는 미완료');
+  ok(PLAN.slice(2).every(([ds]) => st.study.daily[ds].items.every(i => i.done === false)), '12/15~12/19 는 모두 체크 해제');
+  ok(Object.values(st.study.daily).flatMap(d => d.items).filter(i => i.done).length === 2, '완료 체크는 모두 2건', Object.values(st.study.daily).flatMap(d => d.items).filter(i => i.done).length);
 
   console.log('▸ STUDY 모달 — 새 캘린더 섹션 + 기존 섹션 보존');
   click($('[data-act="open-study"]'));
@@ -112,8 +118,9 @@ const PLAN = [
   ok($('#studMonth').textContent.includes('2026년 11월'), '11월 제목', $('#studMonth').textContent);
   ok(!$('#studGrid').textContent.includes('/'), '11월엔 일별 목표가 없음');
   ok(await gotoMonth(2026, 12), '› 로 2026년 12월 복귀', $('#studMonth').textContent);
-  ok($('.stud-sec .sec-count').textContent.includes('7일 · 0/14'), '12월 머리말에 7일 · 0/14', $('.stud-sec .sec-count').textContent);
-  ok(dayCell('2026-12-13') && dayCell('2026-12-13').textContent.includes('0/2'), '12/13 칸에 0/2 표시', dayCell('2026-12-13') && dayCell('2026-12-13').textContent);
+  ok($('.stud-sec .sec-count').textContent.includes('7일 · 2/14'), '12월 머리말에 7일 · 2/14', $('.stud-sec .sec-count').textContent);
+  ok(dayCell('2026-12-13') && dayCell('2026-12-13').textContent.includes('1/1'), '12/13 칸에 1/1 표시', dayCell('2026-12-13') && dayCell('2026-12-13').textContent);
+  ok(dayCell('2026-12-14') && dayCell('2026-12-14').textContent.includes('1/3'), '12/14 칸에 1/3 표시', dayCell('2026-12-14') && dayCell('2026-12-14').textContent);
   ok(!dayCell('2026-12-07') || !dayCell('2026-12-07').textContent.includes('/'), '12/07 칸엔 옛 계획 표시 없음');
   ok(dayCell('2026-12-19').textContent.includes('0/2'), '12/19 칸에 0/2 표시');
   ok(dayCell('2026-12-19').textContent.includes('컴활'), '시험일 칸에 컴활 배지');
@@ -124,32 +131,43 @@ const PLAN = [
   await tick();
   const panel = () => $('.stud-day');
   ok(!!panel(), '날짜를 누르면 그날 패널이 열림');
-  ok(panel().textContent.includes('D-6 · 휴무 · 개념 1일차'), '목표 한 줄 표시');
+  ok(panel().textContent.includes('D-6 · 휴무 · 숏폼 10단계 완료'), '목표 한 줄 표시');
   ok(panel().textContent.includes('12월 13일 (일)'), '날짜 표시');
-  ok($$('.stud-day .check-row').length === 2, '할 일 2개 표시', $$('.stud-day .check-row').length);
-  ok(panel().textContent.includes('0/2'), '진행률 0/2');
+  ok($$('.stud-day .check-row').length === 1, '할 일 1개 표시', $$('.stud-day .check-row').length);
+  ok(panel().textContent.includes('1/1'), '진행률 1/1');
   ok(!!$('.stud-day .progress > i'), '진행률 바 있음');
   ok(!!$('[data-form="studitem"]'), '새 목표 추가 폼 있음');
-  ok($$( '.stud-day .check-row .icon-x[data-act="stud-item-edit"]').length === 2, '할 일마다 ✏️ 수정 버튼');
-  ok($$( '.stud-day .check-row .icon-x[data-act="stud-item-del"]').length === 2, '할 일마다 ✕ 삭제 버튼');
+  ok($$( '.stud-day .check-row .icon-x[data-act="stud-item-edit"]').length === 1, '할 일마다 ✏️ 수정 버튼');
+  ok($$( '.stud-day .check-row .icon-x[data-act="stud-item-del"]').length === 1, '할 일마다 ✕ 삭제 버튼');
+  ok($$('.stud-day .check-row.done').length === 1, '끝낸 숏폼은 완료 줄로 표시');
+
+  console.log('▸ 12/14 — 1과목 요약본 완료 체크');
+  click(dayCell('2026-12-14'));
+  await tick();
+  ok($$('.stud-day .check-row').length === 3, '12/14 는 할 일 3개', $$('.stud-day .check-row').length);
+  ok(panel().textContent.includes('1/3'), '12/14 진행률 1/3');
+  ok($$('.stud-day .check-row.done').length === 1, '1과목 요약본 줄만 완료 표시');
+  ok($$('.stud-day .check-row.done')[0].textContent.includes('1과목 요약본 PDF 완독'), '완료된 줄이 1과목 요약본', $$('.stud-day .check-row.done')[0].textContent);
+  click(dayCell('2026-12-13'));
+  await tick();
 
   console.log('▸ 체크');
   click($('.stud-day .check-row .chk'));
   await tick();
-  ok(w.__GD.state.study.daily['2026-12-13'].items.filter(i => i.done).length === 1, '상태에 체크 저장');
-  ok(panel().textContent.includes('1/2'), '패널 진행률 1/2');
-  ok(dayCell('2026-12-13').textContent.includes('1/2'), '캘린더 칸 1/2');
-  ok($$('.stud-day .check-row.done').length === 1, '완료 줄에 done 표시');
+  ok(w.__GD.state.study.daily['2026-12-13'].items.filter(i => i.done).length === 0, '체크를 풀면 상태에도 반영');
+  ok(panel().textContent.includes('0/1'), '패널 진행률 0/1');
+  ok(dayCell('2026-12-13').textContent.includes('0/1'), '캘린더 칸 0/1');
+  ok($$('.stud-day .check-row.done').length === 0, '완료 줄 표시가 사라짐');
 
   console.log('▸ 할 일 추가');
   let form = $('[data-form="studitem"]');
   form.querySelector('input[name="text"]').value = '20:30~21:00 오답 노트 정리';
   form.dispatchEvent(new w.Event('submit', { bubbles: true, cancelable: true }));
   await tick();
-  ok($$('.stud-day .check-row').length === 3, '할 일 3개로 늘어남', $$('.stud-day .check-row').length);
+  ok($$('.stud-day .check-row').length === 2, '할 일 2개로 늘어남', $$('.stud-day .check-row').length);
   ok(panel().textContent.includes('오답 노트 정리'), '추가한 할 일 표시');
-  ok(dayCell('2026-12-13').textContent.includes('1/3'), '캘린더 칸 1/3');
-  ok(w.__GD.state.study.daily['2026-12-13'].items.length === 3, '상태에 3개 저장');
+  ok(dayCell('2026-12-13').textContent.includes('0/2'), '캘린더 칸 0/2');
+  ok(w.__GD.state.study.daily['2026-12-13'].items.length === 2, '상태에 2개 저장');
 
   console.log('▸ 할 일 수정 (✏️)');
   click($('.stud-day .check-row:nth-child(1) .icon-x[data-act="stud-item-edit"]'));
@@ -165,7 +183,7 @@ const PLAN = [
   await tick();
   ok(w.__GD.state.study.daily['2026-12-13'].items.length === before - 1, '상태에서 삭제', before);
   ok($$('.stud-day .check-row').length === before - 1, '화면에서도 삭제');
-  ok(!panel().textContent.includes('CBT 맛보기'), '삭제한 문구가 사라짐');
+  ok(!panel().textContent.includes('오답 노트 정리'), '삭제한 문구가 사라짐');
 
   console.log('▸ 목표 한 줄 수정');
   click($('.stud-day .stud-title'));
@@ -212,7 +230,7 @@ const PLAN = [
   const doc2 = w2.document;
   const $2 = s => doc2.querySelector(s);
   ok(w2.__GD.state.study.daily['2026-12-13'].title === '1과목 1~7강 마무리하기', '새로 열어도 수정한 제목');
-  ok(w2.__GD.state.study.daily['2026-12-13'].items.length === 2, '새로 열어도 지운 항목이 되살아나지 않음', w2.__GD.state.study.daily['2026-12-13'].items.length);
+  ok(w2.__GD.state.study.daily['2026-12-13'].items.length === 1, '새로 열어도 지운 항목이 되살아나지 않음', w2.__GD.state.study.daily['2026-12-13'].items.length);
   ok(w2.__GD.state.study.daily['2026-12-13'].items.some(i => i.text.includes('기초 진단 (수정)')), '수정한 할 일 유지');
   ok(w2.__GD.state.study.daily['2026-12-20'] && w2.__GD.state.study.daily['2026-12-20'].items.length === 1, '직접 만든 날짜도 유지');
   $2('[data-act="open-study"]').dispatchEvent(new w2.MouseEvent('click', { bubbles: true, cancelable: true }));
@@ -230,8 +248,8 @@ const PLAN = [
   await tick();
   const t2 = $2('#modalBody').textContent.replace(/\s+/g, ' ');
   ok(t2.includes('1과목 1~7강 마무리하기'), '다시 연 모달에 수정한 목표');
-  ok(t2.includes('CBT 맛보기') === false, '지운 할 일은 다시 보이지 않음');
-  ok($2('.stud-cell[data-date="2026-12-13"]').textContent.includes('1/2'), '다시 열어도 진행률 1/2');
+  ok(t2.includes('오답 노트 정리') === false, '지운 할 일은 다시 보이지 않음');
+  ok($2('.stud-cell[data-date="2026-12-13"]').textContent.includes('0/1'), '다시 열어도 진행률 0/1');
 
   console.log('▸ 홈 캘린더와 분리');
   const homeCal = doc2.querySelector('#calGrid').textContent;
