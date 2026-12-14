@@ -236,6 +236,15 @@ document.addEventListener('click', async ev => {
     case 'calx-next': ui.calxMonth = new Date(ui.calxMonth.getFullYear(), ui.calxMonth.getMonth() + 1, 1); ui.calxSel = null; renderModal(); break;
     case 'calx-today': ui.calxMonth = new Date(); ui.calxMonth.setDate(1); ui.calxSel = todayISO(); renderModal(); break;
     case 'calx-day': ui.calxSel = t.dataset.date; renderModal(); break;
+    case 'calx-cat': {
+      /* 범례 분류 단추 — 누른 분류만 보기 / 같은 것을 다시 누르면 전체 보기로 돌아간다 */
+      const cat = t.dataset.cat || '';
+      if (!cat) ui.calxCats = [];
+      else if (ui.calxCats.includes(cat)) ui.calxCats = ui.calxCats.filter(c => c !== cat);
+      else ui.calxCats = [...ui.calxCats, cat];
+      renderModal();
+      break;
+    }
     case 'calx-open-day': ui.calxReturn = true; openModal('day', t.dataset.date); break;
 
     /* calendar */

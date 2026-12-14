@@ -148,6 +148,13 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 .drow .dday-pill{white-space:nowrap;}
 .drow .muted{color:#a4b3c0;font-size:12.5px;line-height:1.5;}
 .tag{font-size:12px;border-radius:999px;padding:3px 9px;background:#f0f7fd;color:#7d9bb2;white-space:nowrap;}
+/* 일정 분류 배지 — 달력 칩과 같은 계열의 색으로 맞춘다 (생활•행정은 노란색) */
+.tag.study{background:#e8f2fd;color:#5a86a8;}
+.tag.personal{background:#fdeef3;color:#b47b91;}
+.tag.admin{background:#fdf5d0;color:#8a7326;}
+.tag.health{background:#ecf6ef;color:#6f9b7f;}
+.tag.trip{background:#fdf3e2;color:#ad8344;}
+.tag.work{background:#eeebf9;color:#8272a8;}
 .tag.시험{background:#e0eefb;color:#5a86a8;}
 .tag.지원{background:#eee9f9;color:#8272a8;}
 .tag.면접{background:#fbe6ee;color:#b47b91;}

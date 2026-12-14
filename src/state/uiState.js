@@ -18,6 +18,7 @@ export const ui = {
   studySel: todayISO(),           /* STUDY 캘린더에서 고른 날짜 */
   calxMonth: firstOfMonth(),      /* 큰 캘린더가 보여 주는 달 */
   calxSel: null,                  /* 큰 캘린더에서 고른 날짜 */
+  calxCats: [],                   /* 큰 캘린더 분류 필터 — 비어 있으면 전부 보기 */
   calxReturn: false,              /* 날짜 상세를 닫으면 큰 캘린더로 돌아가기 */
   finDetailReturn: false,         /* 가계부 상세를 닫으면 가계부로 돌아가기 */
   openModalType: null,            /* 열려 있는 모달 종류 */

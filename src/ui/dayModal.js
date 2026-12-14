@@ -9,10 +9,11 @@ import { amtOf, entriesOn, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncom
 import { carryoverOn } from '../domain/carryover.js';
 import { eventsOn, examsOn } from '../domain/calendar.js';
 import { moneyFormHtml } from './finance.js';
+import { EVENT_CAT_DEFAULT, EVENT_CAT_LABEL, EVENT_CATS } from '../config/constants.js';
 
 /* ───────────── day modal ───────────── */
-export const CATS = ['study', 'personal', 'health', 'trip', 'work'];
-export const CAT_LABEL = { study: '학업·시험', personal: '개인일정', health: '건강', trip: '여행', work: '알바' };
+export const CATS = EVENT_CATS;
+export const CAT_LABEL = EVENT_CAT_LABEL;
 
 export function renderDayModal(dateStr) {
   const ds = dateStr;
@@ -27,7 +28,7 @@ export function renderDayModal(dateStr) {
       ${evs.length || exms.length ? `<div class="row-list">
         ${exms.map(x => `<div class="drow"><span class="tag ${esc(x.type)}">${esc(x.type)}</span><span class="grow"><b>${esc(x.name)}</b>${x.memo ? ` <span class="muted">${esc(x.memo)}</span>` : ''}</span></div>`).join('')}
         ${evs.map(e => `<div class="drow">
-          <span class="tag ${esc(e.category || 'personal')}">${esc(CAT_LABEL[e.category] || '일정')}</span>
+          <span class="tag ${esc(e.category || EVENT_CAT_DEFAULT)}">${esc(CAT_LABEL[e.category] || '일정')}</span>
           <span class="grow">${e.start ? `<b>${esc(e.start)}</b> ` : ''}${esc(e.title)}${e.repeat === 'weekly' ? ' <span class="muted">(매주)</span>' : ''}</span>
           <button class="icon-x" data-act="event-del" data-id="${e.id}">✕</button>
         </div>`).join('')}

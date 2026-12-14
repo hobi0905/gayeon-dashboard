@@ -10,7 +10,13 @@ import { carryoverOn } from '../domain/carryover.js';
 import { chipList, dayBrief, monthAgenda, monthCells } from '../domain/calendar.js';
 import { ddayLabel, upcomingExams } from '../domain/dday.js';
 import { openModal } from './modal.js';
-import { CAT_LABEL } from './dayModal.js';
+import { CATS, CAT_LABEL } from './dayModal.js';
+import { EVENT_CAT_DEFAULT } from '../config/constants.js';
+
+/* 분류 필터 — ui.calxCats가 비어 있으면 모든 분류를 보여 준다 */
+const catOn = cat => ui.calxCats.length === 0 || ui.calxCats.includes(cat || EVENT_CAT_DEFAULT);
+const filterEvs = evs => evs.filter(e => catOn(e.category));
+const filterChips = chips => chips.filter(c => c.cls === 'exam' || c.cls === 'plan' || catOn(c.cls));
 
 export function openCalendarModal(dateStr) {
   const base = ui.viewMonth || new Date();
@@ -27,7 +33,7 @@ export function calxDayPanel() {
   const rows = [
     ...(b.carry ? [`<div class="drow"><span class="tag carry">잔액</span><span class="grow">지난달 잔액 이월 <span class="muted">자동 계산</span></span><span class="dday-pill ${b.carry < 0 ? 'out' : 'income'}">${b.carry > 0 ? '＋' : '−'}₩${won(Math.abs(b.carry))}</span></div>`] : []),
     ...b.exms.map(x => `<div class="drow"><span class="tag ${esc(x.type)}">${esc(x.type)}</span><span class="grow"><b>${esc(x.name)}</b>${x.memo ? ` <span class="muted">${esc(x.memo)}</span>` : ''}</span></div>`),
-    ...b.evs.map(e => `<div class="drow">${e.start ? `<b class="ag-time">${esc(e.start)}</b>` : ''}<span class="tag ${esc(e.category || 'personal')}">${esc(CAT_LABEL[e.category] || '일정')}</span><span class="grow">${esc(e.title)}</span></div>`),
+    ...filterEvs(b.evs).map(e => `<div class="drow">${e.start ? `<b class="ag-time">${esc(e.start)}</b>` : ''}<span class="tag ${esc(e.category || EVENT_CAT_DEFAULT)}">${esc(CAT_LABEL[e.category] || '일정')}</span><span class="grow">${esc(e.title)}</span></div>`),
     ...b.plans.map(p => `<div class="drow" style="border-style:dashed"><span class="grow">${esc(p.name)} <span class="muted">${esc(p.kind)}</span></span><span class="dday-pill plan">−₩${won(p.amount)}</span></div>`),
   ];
   const money = [b.carry ? `잔액 ${b.carry > 0 ? '＋' : '−'}₩${won(Math.abs(b.carry))}` : '', b.income ? `수입 ＋₩${won(b.income)}` : '', b.spent ? `지출 −₩${won(b.spent)}` : '', b.saved ? `저축 ↗₩${won(b.saved)}` : ''].filter(Boolean).join(' · ');
@@ -49,7 +55,9 @@ export function calxDdayBar() {
   return `<div class="calx-dday">⏳ 다음 D-DAY · <b>${esc(e.name)}</b><span class="calx-dday-n">${ddayLabel(e.date)}</span><span class="muted">${fmtDateKo(e.date)}</span></div>`;
 }
 export function calxAgendaHtml(y, m) {
-  const list = monthAgenda(y, m);
+  const list = monthAgenda(y, m)
+    .map(g => ({ ...g, evs: filterEvs(g.evs) }))
+    .filter(g => g.exms.length || g.evs.length || g.plans.length);
   if (!list.length) return '<div class="empty">이 달에는 적어둔 일정이 없어요</div>';
   return list.map(g => `
     <div class="ag-day">
@@ -60,7 +68,7 @@ export function calxAgendaHtml(y, m) {
       </button>
       <div class="ag-rows">
         ${g.exms.map(x => `<div class="ag-row"><span class="tag ${esc(x.type)}">${esc(x.type)}</span><span class="grow">${esc(x.name)}${x.memo ? `<span class="muted"> · ${esc(x.memo)}</span>` : ''}</span></div>`).join('')}
-        ${g.evs.map(e => `<div class="ag-row">${e.start ? `<span class="ag-time">${esc(e.start)}</span>` : ''}<span class="dotc ${esc(e.category || 'personal')}"></span><span class="grow">${esc(e.title)}</span>${e.repeat === 'weekly' ? '<span class="muted">매주</span>' : ''}</div>`).join('')}
+        ${g.evs.map(e => `<div class="ag-row">${e.start ? `<span class="ag-time">${esc(e.start)}</span>` : ''}<span class="dotc ${esc(e.category || EVENT_CAT_DEFAULT)}"></span><span class="grow">${esc(e.title)}</span>${e.repeat === 'weekly' ? '<span class="muted">매주</span>' : ''}</div>`).join('')}
         ${g.plans.map(p => `<div class="ag-row"><span class="dotc plan"></span><span class="grow">${esc(p.name)} <span class="muted">${esc(p.kind)}</span></span><span class="dday-pill plan">−₩${won(p.amount)}</span></div>`).join('')}
       </div>
       ${(g.spent || g.income || g.saved || g.carry) ? `<div class="ag-money">${g.carry ? `<span class="cal-carry">잔액 ${g.carry > 0 ? '＋' : '−'}₩${won(Math.abs(g.carry))}</span>` : ''}${g.income ? `<span class="cal-income">수입 ＋₩${won(g.income)}</span>` : ''}${g.spent ? `<span class="cal-spend">지출 −₩${won(g.spent)}</span>` : ''}${g.saved ? `<span class="cal-save">저축 ↗₩${won(g.saved)}</span>` : ''}</div>` : ''}
@@ -75,7 +83,7 @@ export function renderCalendarModal() {
     const dow = d.getDay();
     const cls = ['cal-cell', 'calx-cell', dow === 0 ? 'sun' : '', dow === 6 ? 'sat' : '',
       ds === tISO ? 'today' : '', ds === ui.calxSel ? 'sel' : ''].filter(Boolean).join(' ');
-    const chips = chipList(ds);
+    const chips = filterChips(chipList(ds));
     const shown = chips.slice(0, 3).map(c => `<span class="chip ${esc(c.cls)}">${esc(c.label)}</span>`).join('');
     const more = chips.length > 3 ? `<span class="cal-more">+${chips.length - 3}</span>` : '';
     const sp = spentOn(ds), inc = incomeOn(ds), pl = plannedSum(ds), sv = savedOn(ds), cy = carryoverOn(ds), gu = goalUsedOn(ds);
@@ -86,8 +94,10 @@ export function renderCalendarModal() {
       <span class="cal-money">${money}</span>
     </button>`;
   }).join('');
-  const agenda = monthAgenda(y, m);
+  const agenda = monthAgenda(y, m).map(g => ({ ...g, evs: filterEvs(g.evs) }))
+    .filter(g => g.exms.length || g.evs.length || g.plans.length);
   const items = agenda.reduce((n, g) => n + g.exms.length + g.evs.length + g.plans.length, 0);
+  const legendCat = c => `<button class="leg${catOn(c) ? '' : ' off'}${ui.calxCats.includes(c) ? ' on' : ''}" data-act="calx-cat" data-cat="${c}" aria-pressed="${ui.calxCats.includes(c)}"><i class="dotc ${c}"></i>${esc(CAT_LABEL[c])}</button>`;
   return `<div class="calx">
     <div class="calx-main">
       <div class="calx-head">
@@ -101,12 +111,9 @@ export function renderCalendarModal() {
       ${calxDdayBar()}
       <div class="cal-weekdays"><span>일</span><span>월</span><span>화</span><span>수</span><span>목</span><span>금</span><span>토</span></div>
       <div class="cal-grid calx-grid" id="calxGrid">${cells}</div>
-      <div class="cal-legend">
-        <span><i class="dotc study"></i>학업·시험</span>
-        <span><i class="dotc personal"></i>개인일정</span>
-        <span><i class="dotc health"></i>건강</span>
-        <span><i class="dotc trip"></i>여행</span>
-        <span><i class="dotc work"></i>알바</span>
+      <div class="cal-legend" id="calxLegend">
+        ${CATS.map(legendCat).join('')}
+        ${ui.calxCats.length ? `<button class="leg reset" data-act="calx-cat" data-cat="">전체 보기</button>` : ''}
         <span class="legend-money"><i class="dotc income"></i>수입</span>
         <span class="legend-money"><i class="dotc spend"></i>지출</span>
         <span class="legend-money"><i class="dotc saving"></i>저축</span>

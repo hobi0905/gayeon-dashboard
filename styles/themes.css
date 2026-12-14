@@ -185,6 +185,7 @@ body[data-theme="xmas"] .cal-cell.today .dnum{background:#1f4a3a;color:#fdf6e8;}
 body[data-theme="xmas"] .chip.study{background:#e9f0e4;border-left-color:#9dbfa6;color:#4a6348;}
 body[data-theme="xmas"] .chip.exam{background:#dcebdc;border-left-color:#5f8f6e;color:#2f5a3e;font-weight:600;}
 body[data-theme="xmas"] .chip.personal{background:#f9e4df;border-left-color:#d99a92;color:#7a3c38;}
+body[data-theme="xmas"] .chip.admin{background:#faf1cf;border-left-color:#d4b45c;color:#6f5a1e;}
 body[data-theme="xmas"] .chip.health{background:#e8f1e2;border-left-color:#a9c9a2;color:#48603f;}
 body[data-theme="xmas"] .chip.trip{background:#faeed3;border-left-color:#dcbb7c;color:#7a5a24;}
 body[data-theme="xmas"] .chip.work{background:#f0e6da;border-left-color:#c5a98b;color:#6b5138;}
@@ -196,7 +197,11 @@ body[data-theme="xmas"] .cal-carry{color:#a68f72;}
 body[data-theme="xmas"] .cal-plan{color:#a97f3e;}
 body[data-theme="xmas"] .cal-more{color:#c3b198;}
 body[data-theme="xmas"] .cal-legend{color:#a2917d;}
+body[data-theme="xmas"] .cal-legend .leg:hover{border-color:#e8dcc4;}
+body[data-theme="xmas"] .cal-legend .leg.on{background:#fbf3e2;border-color:#e6d3ae;color:#7d6544;}
+body[data-theme="xmas"] .cal-legend .leg.reset{color:#b09a7f;border-color:#ecdcc2;}
 body[data-theme="xmas"] .dotc.study{background:#dfe9d8;} body[data-theme="xmas"] .dotc.personal{background:#f6ddd7;}
+body[data-theme="xmas"] .dotc.admin{background:#eccd74;}
 body[data-theme="xmas"] .dotc.health{background:#e2efdb;} body[data-theme="xmas"] .dotc.trip{background:#f7e8c9;}
 body[data-theme="xmas"] .dotc.work{background:#eddfd0;} body[data-theme="xmas"] .dotc.spend{background:#e3b9b5;}
 body[data-theme="xmas"] .dotc.income{background:#bcdcc6;}
@@ -250,6 +255,12 @@ body[data-theme="xmas"] .drow{background:#fffdf8;border-color:#f2e7d6;}
 body[data-theme="xmas"] .drow:hover{border-color:#e8d8bd;box-shadow:0 2px 8px rgba(120,95,60,.08);}
 body[data-theme="xmas"] .drow .muted{color:#ac9a85;}
 body[data-theme="xmas"] .tag{background:#f5ecdc;color:#8a7458;}
+body[data-theme="xmas"] .tag.study{background:#e9f0e4;color:#4a6348;}
+body[data-theme="xmas"] .tag.personal{background:#f9e4df;color:#7a3c38;}
+body[data-theme="xmas"] .tag.admin{background:#f8edc6;color:#76601f;}
+body[data-theme="xmas"] .tag.health{background:#e8f1e2;color:#48603f;}
+body[data-theme="xmas"] .tag.trip{background:#faeed3;color:#7a5a24;}
+body[data-theme="xmas"] .tag.work{background:#f0e6da;color:#6b5138;}
 body[data-theme="xmas"] .tag.시험{background:#e2eee2;color:#3f6b4d;}
 body[data-theme="xmas"] .tag.지원{background:#efe8dd;color:#7a6448;}
 body[data-theme="xmas"] .tag.면접{background:#f8e2dd;color:#a05a52;}

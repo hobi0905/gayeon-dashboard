@@ -18,22 +18,22 @@ export const SEED_EVENTS = [
   ['건대고모약속', '2026-12-28', null, '12:00', '13:00', 'personal'],
   ['adsp 이지패스 개정판 확인', '2027-01-02', null, null, null, 'study'],
   ['adsp 접수 & 공부시작', '2027-01-04', null, null, null, 'study'],
-  ['고시원 연락 돌리기', '2027-01-04', null, null, null, 'personal'],
+  ['고시원 연락 돌리기', '2027-01-04', null, null, null, 'admin'],
   ['고시원 투어', '2027-01-09', null, null, null, 'personal'],
   ['약 마지막', '2027-01-11', null, null, null, 'health'],
   ['생리예정', '2027-01-15', '2027-01-19', null, null, 'health'],
   ['약 다시 시작', '2027-01-19', null, null, null, 'health'],
   ['이제부터 임규정이랑 놀 수 있음!!', '2027-01-24', null, null, null, 'personal'],
-  ['이삿날', '2027-01-28', null, null, null, 'personal'],
+  ['이삿날', '2027-01-28', null, null, null, 'admin'],
   ['❤️서울여행❤️', '2027-01-31', '2027-02-02', null, null, 'trip'],
   ['adsp 시험', '2027-02-06', null, null, null, 'study'],
   ['약 마지막', '2027-02-08', null, null, null, 'health'],
   ['생리예정', '2027-02-12', '2027-02-16', null, null, 'health'],
   ['약 다시 시작', '2027-02-16', null, null, null, 'health'],
-  ['농협연장전화', '2027-03-09', null, null, null, 'personal'],
+  ['농협연장전화', '2027-03-09', null, null, null, 'admin'],
   ['교대원 홈피 확인 (모집요강)', '2027-04-01', null, null, null, 'study'],
   ['숙대 교대원 원서접수일', '2027-04-26', null, null, null, 'study'],
-  ['종합소득세 신고', '2027-05-01', null, null, null, 'personal'],
+  ['종합소득세 신고', '2027-05-01', null, null, null, 'admin'],
   ['인하대 교대원 원서접수일', '2027-05-03', null, null, null, 'study'],
   ['숙대 교대원 면접일자', '2027-05-29', null, null, null, 'study'],
   ['숙대 교대원 최초합격자 발표', '2027-06-10', null, null, null, 'study'],
@@ -297,6 +297,12 @@ export const EXPENSE_CATS = [
   '교육', '생활', '기부·후원', '이체', '카드대금', '후불결제대금', '대출·이자', '정기구독', '기타',
 ];
 export const INCOME_CATS = ['알바·급여', '용돈', '부수입·환급', '기타'];
+/* 캘린더 일정 구분 — 애플 캘린더의 노란색 `생활•행정`을 포함한다.
+   2026-12-14 사용자가 애플 캘린더에 `생활•행정`(LH·고시원·공모전·결제/멤버십 해지·요금제·세금 같은 행정/처리)을
+   새로 만들어 달력·배지·필터·일정 추가 폼에서 같은 이름으로 쓰도록 맞췄다. */
+export const EVENT_CATS = ['study', 'personal', 'admin', 'health', 'trip', 'work'];
+export const EVENT_CAT_LABEL = { study: '학업·시험', personal: '개인일정', admin: '생활•행정', health: '건강', trip: '여행', work: '알바' };
+export const EVENT_CAT_DEFAULT = 'personal';
 /* 📈 투자 탭에 아직 항목이 없을 때 저축 카테고리로 고를 수 있는 기본값 */
 export const SAVING_FALLBACK_CATS = ['재무목표', '주식투자'];
 /* 카테고리 타일 아이콘 — 목록·선택 화면·사용자 정의 카테고리에 함께 쓴다 */

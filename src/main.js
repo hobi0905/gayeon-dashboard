@@ -4,7 +4,7 @@
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
 import { $, todayISO, uid } from './lib/helpers.js';
-import { CATEGORY_COLORS, CATEGORY_PALETTE, EXPENSE_CATS, IMG_ADJUST_KINDS, INCOME_CATS, LEGACY_EXPENSE_CAT, normalizeLoans } from './config/constants.js';
+import { CATEGORY_COLORS, CATEGORY_PALETTE, EVENT_CAT_LABEL, EVENT_CATS, EXPENSE_CATS, IMG_ADJUST_KINDS, INCOME_CATS, LEGACY_EXPENSE_CAT, normalizeLoans } from './config/constants.js';
 import { ui } from './state/uiState.js';
 import { commit, initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js';
 import { catOptionsFor, categoryColor, categoryIcon, customCats, expenseCatOptions, savingCatOptions } from './domain/categories.js';
@@ -99,6 +99,7 @@ window.__GD = {
   loanRowsOn, loanChargeAt, loanMonthTotal, loanDateIn, loanRemaining, loanRemainingTotal,
   loanTotalPrincipal, loanRepayEnd, loanStatusOf, loanPayRange, debtSectionHtml, normalizeLoans,
   EXPENSE_CATS, INCOME_CATS,
+  EVENT_CATS, EVENT_CAT_LABEL, ui,
   hour12, ampmOf, clockParts, renderClock,
   openCalendarModal, renderCalendarModal, monthAgenda,
 };
