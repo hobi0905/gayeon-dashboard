@@ -507,7 +507,7 @@ body[data-theme="xmas"] .cat-sheet-head b{color:#3f5045;}
 .gu-date{font-family:var(--font-num);color:#a294b8;flex:none;}
 .gu-name{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .gu-amt{flex:none;font-family:var(--font-num);color:#7c6aa8;}
-.gu-row.more{color:#b0a4c4;font-size:11px;}
+/* 내역은 3건 제한·'외 N건 더' 없이 전부 펼쳐서 보여준다 — 높이 제한이나 내부 스크롤을 두지 않고 카드가 늘어난다 */
 
 /* 🏦 부채현황 — 회차별 대출 카드 */
 .loan-card{background:#fff;border:1px solid #eef5fb;border-radius:14px;padding:11px 13px;display:flex;flex-direction:column;gap:8px;}

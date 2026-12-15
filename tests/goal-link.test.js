@@ -346,6 +346,57 @@ const pad = n => String(n).padStart(2, '0');
   ok(!!renamedCard && /₩900,000 \/ ₩1,000,000/.test(renamedCard.textContent), '이름을 바꿔도 모은 금액 900,000 유지', renamedCard && renamedCard.textContent.replace(/\s+/g, ' ').slice(0, 90));
   click($('[data-act="modal-close"]'));
 
+  /* ───────────── 11. 모은 돈 사용 내역은 3건 제한 없이 전부 보인다 ───────────── */
+  console.log('▸ 모은 돈 사용 — 4건 이상도 전부 표시(외 N건 더 없음)');
+  const dsAgo = n => {
+    const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - n);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  };
+  st.finance.goals.push({ id: 'g-many', name: '제주 여행 자금', target: 2000000, saved: 500000, deadline: '' });
+  const manyUseRows = [
+    { id: 'm1', day: 0, title: '숙소 예약금', amount: 120000 },
+    { id: 'm2', day: 1, title: '렌터카 예약', amount: 60000 },
+    { id: 'm3', day: 2, title: '기차표', amount: 48000 },
+    { id: 'm4', day: 3, title: '여행 가방', amount: 39000 },
+    { id: 'm5', day: 4, title: '맛집 예약금', amount: 30000 },
+  ];
+  const pushUse = x => st.finance.expenses.push({ id: x.id, date: dsAgo(x.day), type: 'expense', title: x.title, amount: x.amount, cat: '여행·숙박', fromGoalId: 'g-many' });
+  manyUseRows.forEach(pushUse);
+  GD.renderAll();
+  click($('[data-act="open-invest"]'));
+  await tick();
+  const manyCard = () => $$('#modalBody .goal-card').find(c => c.textContent.includes('제주 여행 자금'));
+  const manyUse = () => manyCard() && manyCard().querySelector('.goal-use');
+  const manyText = () => manyUse().textContent.replace(/\s+/g, ' ');
+  const manyRowEls = () => manyUse() ? Array.from(manyUse().querySelectorAll('.gu-row')) : [];
+  ok(!!manyUse(), '5건짜리 목표에도 사용 메모 영역');
+  ok(!/외\s?\d+건\s?더/.test(manyText()), '5건일 때 "외 N건 더" 문구 없음', manyText());
+  ok(manyRowEls().length === 5, '5건 모두 행으로 렌더(3건에서 자르지 않음)', `${manyRowEls().length}행`);
+  ok(manyUseRows.every(x => manyText().includes(x.title)), '5건 내역이 하나도 빠지지 않고 모두 표시', manyText());
+  ok(manyText().includes('총 −₩297,000'), '총액은 5건 합계(297,000)', manyText());
+  ok(manyCard().querySelector('.gu-left').textContent.includes('남은 돈 ₩203,000'), '남은 돈 = 500,000 − 297,000', manyCard().querySelector('.gu-left').textContent);
+  const rowNames = manyRowEls().map(r => r.querySelector('.gu-name').textContent.trim());
+  ok(rowNames[0] === '숙소 예약금' && rowNames[rowNames.length - 1] === '맛집 예약금', '최신 날짜가 위로 정렬', rowNames.join(' / '));
+  ok(manyRowEls().every(r => r.querySelector('.gu-date') && r.querySelector('.gu-amt')), '각 행에 날짜·금액 유지');
+
+  /* 4건 — 경계값에서도 자르지 않는다 */
+  st.finance.expenses = st.finance.expenses.filter(e => e.id !== 'm5');
+  GD.renderAll();
+  ok(!/외\s?\d+건\s?더/.test(manyText()) && manyRowEls().length === 4, '4건일 때도 "외 N건 더" 없이 4건 전부', `${manyRowEls().length}행 · ${manyText()}`);
+  ok(manyText().includes('총 −₩267,000'), '4건 총액 267,000', manyText());
+
+  /* 2건 — 적을 때도 그대로 전부 */
+  st.finance.expenses = st.finance.expenses.filter(e => !['m3', 'm4'].includes(e.id));
+  GD.renderAll();
+  ok(!/외\s?\d+건\s?더/.test(manyText()) && manyRowEls().length === 2 && manyText().includes('기차표') === false, '2건일 때 2건만 표시', `${manyRowEls().length}행 · ${manyText()}`);
+
+  /* 정리 */
+  st.finance.goals = st.finance.goals.filter(g => g.id !== 'g-many');
+  st.finance.expenses = st.finance.expenses.filter(e => !['m1', 'm2'].includes(e.id));
+  GD.renderAll();
+  ok(!$$('#modalBody .goal-card').some(c => c.textContent.includes('제주 여행 자금')), '정리 후 테스트 목표 카드 사라짐');
+  click($('[data-act="modal-close"]'));
+
   console.log('\n──────────────────────────────');
   console.log(results.join('\n'));
   console.log(`투자 ↔ 가계부 연동: ${pass} 통과 · ${fail} 실패`);

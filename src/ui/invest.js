@@ -129,11 +129,10 @@ export function debtSectionHtml() {
 }
 
 /* ───────────── 📈 투자 modal (재무목표 · 주식투자) ───────────── */
-/* 재무목표 카드 아래 작은 '모은 돈 사용' 메모 — 금액은 깎지 않고, 꺼내 쓴 내역만 조용히 보여준다
+/* 재무목표 카드 아래 작은 '모은 돈 사용' 메모 — 금액은 깎지 않고, 꺼내 쓴 내역을 하나도 빠짐없이 보여준다
    헤더 오른쪽에는 이 목표에 남은 돈(모은 금액 − 사용 합계)을 함께 적는다. 모은 금액·달성률은 그대로 둔다 */
 export function goalUseNoteHtml(list, sum, saved) {
-  const SHOW = 3;
-  const rows = (list || []).slice(0, SHOW);
+  const rows = (list || []);
   const remaining = (Number(saved) || 0) - (Number(sum) || 0);
   return `<div class="goal-use">
     <div class="gu-head">
@@ -145,7 +144,6 @@ export function goalUseNoteHtml(list, sum, saved) {
       <span class="gu-name">${esc(e.title || '지출')}</span>
       <span class="gu-amt">−₩${won(amtOf(e))}</span>
     </div>`).join('')}
-    ${(list || []).length > SHOW ? `<div class="gu-row more">외 ${list.length - SHOW}건 더</div>` : ''}
   </div>`;
 }
 export function renderInvestModal() {
