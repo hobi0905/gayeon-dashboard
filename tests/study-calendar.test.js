@@ -156,6 +156,18 @@ const PLAN = [
   click(dayCell('2026-12-13'));
   await tick();
 
+  console.log('▸ 12/17 — 데이프렙 없이 미니앱 CBT 계획');
+  click(dayCell('2026-12-17'));
+  await tick();
+  ok(panel().textContent.includes('CBT 기출 6세트'), '12/17 패널에 미니앱 CBT 6세트', panel().textContent.replace(/\s+/g, ' ').slice(0, 140));
+  ok(!panel().textContent.includes('데이프렙'), '12/17 패널에 데이프렙이 없음');
+  ok($$('.stud-day .check-row').length === 2, '12/17 할 일 2개', $$('.stud-day .check-row').length);
+  click(dayCell('2026-12-18'));
+  await tick();
+  ok(panel().textContent.includes('유형별 drill 5종'), '12/18 패널에 유형별 drill', panel().textContent.replace(/\s+/g, ' ').slice(0, 160));
+  click(dayCell('2026-12-13'));
+  await tick();
+
   console.log('▸ 체크');
   click($('.stud-day .check-row .chk'));
   await tick();
