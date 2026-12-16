@@ -101,6 +101,11 @@ const PLAN = [
   ok(st.study.daily['2026-12-14'].items.slice(1).every(i => i.done === false), 'D-5 나머지 2개는 미완료');
   ok(PLAN.slice(2).every(([ds]) => st.study.daily[ds].items.every(i => i.done === false)), '12/15~12/19 는 모두 체크 해제');
   ok(Object.values(st.study.daily).flatMap(d => d.items).filter(i => i.done).length === 2, '완료 체크는 모두 2건', Object.values(st.study.daily).flatMap(d => d.items).filter(i => i.done).length);
+  const planText = Object.values(st.study.daily).flatMap(d => [d.title].concat(d.items.map(i => i.text))).join(' ');
+  ok(!planText.includes('데이프렙'), 'D-6 계획 어디에도 데이프렙이 남지 않음 (무료 미니앱 CBT·요약본 기준)');
+  ok(st.study.daily['2026-12-17'].items[0].text.includes('미니앱 CBT 기출 6세트'), '12/17 은 미니앱 CBT 6세트', st.study.daily['2026-12-17'].items[0].text);
+  ok(st.study.daily['2026-12-18'].items.some(i => i.text.includes('유형별 drill')), '12/18 에 유형별 drill 복습');
+  ok(st.study.daily['2026-12-19'].items[1].text.includes('14:50 부평상공회의소'), '12/19 시험 응시 문구', st.study.daily['2026-12-19'].items[1].text);
 
   console.log('▸ STUDY 모달 — 새 캘린더 섹션 + 기존 섹션 보존');
   click($('[data-act="open-study"]'));
