@@ -105,6 +105,8 @@ const PLAN = [
   ok(!planText.includes('데이프렙'), 'D-6 계획 어디에도 데이프렙이 남지 않음 (무료 미니앱 CBT·요약본 기준)');
   ok(st.study.daily['2026-12-17'].items[0].text.includes('미니앱 CBT 기출 6세트'), '12/17 은 미니앱 CBT 6세트', st.study.daily['2026-12-17'].items[0].text);
   ok(st.study.daily['2026-12-18'].items.some(i => i.text.includes('유형별 drill')), '12/18 에 유형별 drill 복습');
+  ok(!planText.includes('2024 상시'), 'D-6 계획에 2024년 기출이 남지 않음 (미니앱에서 2024 세트 제거)');
+  ok(st.study.daily['2026-12-18'].items[0].text.includes('2026 상시 04'), '12/18 은 2026 상시 04(복원) 포함', st.study.daily['2026-12-18'].items[0].text);
   ok(st.study.daily['2026-12-19'].items[1].text.includes('14:50 부평상공회의소'), '12/19 시험 응시 문구', st.study.daily['2026-12-19'].items[1].text);
 
   console.log('▸ STUDY 모달 — 새 캘린더 섹션 + 기존 섹션 보존');
