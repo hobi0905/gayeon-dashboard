@@ -258,24 +258,6 @@ document.addEventListener('click', async ev => {
     case 'carry-toggle': setCarryShown(!carryShown()); renderFinanceModalAndKeep(); break;
     case 'fin-detail': ui.finDetailReturn = true; openModal('fin-detail', t.dataset.kind); break;
 
-    /* todo */
-    case 'todo-toggle': {
-      const it = state.todo.find(x => x.id === id); if (it) { it.done = !it.done; commit(); } break;
-    }
-    case 'todo-del': state.todo = state.todo.filter(x => x.id !== id); commit(); break;
-    case 'todo-edit': {
-      const it = state.todo.find(x => x.id === id); if (!it) break;
-      const r = await askPrompt({
-        title: 'TO-DO 수정',
-        fields: [{ key: 'text', label: '할 일', value: it.text, full: true }],
-        confirmText: '저장',
-      });
-      if (!r) break;
-      const text = (r.text || '').trim();
-      if (!text) { toast('할 일을 채워주세요'); break; }
-      it.text = text; commit(); break;
-    }
-
     /* STUDY 캘린더 · 일별 목표 */
     case 'stud-prev': ui.studyMonth = new Date(ui.studyMonth.getFullYear(), ui.studyMonth.getMonth() - 1, 1); ui.studySel = null; renderModal(); break;
     case 'stud-next': ui.studyMonth = new Date(ui.studyMonth.getFullYear(), ui.studyMonth.getMonth() + 1, 1); ui.studySel = null; renderModal(); break;

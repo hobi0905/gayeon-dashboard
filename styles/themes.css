@@ -128,15 +128,6 @@ body[data-theme="xmas"] .dday-meta{color:#d8c9b0;}
 body[data-theme="xmas"] .dday-next{color:#e3d5be;border-top-color:rgba(255,255,255,.22);}
 body[data-theme="xmas"] .dday-empty{color:#f1e6d0;}
 body[data-theme="xmas"] .dday-card .tag{background:rgba(255,255,255,.14);color:#f6ead4;}
-body[data-theme="xmas"] .todo-card{background:#fffdf8;border-color:#efe2d0;}
-body[data-theme="xmas"] .todo-form input{background:#fdf8ee;border-color:#ecdfcb;}
-body[data-theme="xmas"] .todo-form input:focus{border-color:#d8c29c;box-shadow:0 0 0 3px #f8f1e3;background:#fffdf8;}
-body[data-theme="xmas"] .todo-form button{background:#e9dcc6;color:#1f4a3a;}
-body[data-theme="xmas"] .todo-form button:hover{background:#dfcfb2;}
-body[data-theme="xmas"] .todo-item:hover{background:#fdf7ec;}
-body[data-theme="xmas"] .todo-item .t{color:#4f463b;}
-body[data-theme="xmas"] .todo-item .chk{border-color:#dccdb6;}
-body[data-theme="xmas"] .todo-item.done .chk{background:#2c6049;border-color:#2c6049;}
 body[data-theme="xmas"] .deco-btn{background:linear-gradient(180deg,#fffdf6,#f8f0e1);border-color:#e3d3bb;color:#7d6a52;}
 body[data-theme="xmas"] .deco-btn:hover{background:#f6ecda;border-color:#d9c4a3;}
 

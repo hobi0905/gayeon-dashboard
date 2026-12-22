@@ -8,7 +8,7 @@ import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEM
 import { subStartDate } from '../domain/subs.js';
 import { renderSyncBadge, schedulePush } from '../services/sync.js';
 import { renderModal, toast } from '../ui/modal.js';
-import { renderCalendar, renderDday, renderHero, renderHomeGoals, renderTodo } from '../ui/home.js';
+import { renderCalendar, renderDday, renderHero, renderHomeGoals } from '../ui/home.js';
 
 /* ───────────── state ───────────── */
 export const LS_KEY = 'gayeon_dashboard_v3';
@@ -66,6 +66,7 @@ export function normalize(s) {
     tags: Array.isArray(n.tags) ? parseTags(n.tags.join(',')) : [],
   }));
   out.events = Array.isArray(s.events) ? s.events : base.events;
+  /* 홈 TO-DO List UI는 뺐지만 클라우드에 남은 예전 todo 데이터는 잃지 않게 그대로 보존한다 */
   out.todo = Array.isArray(s.todo) ? s.todo : [];
   out.sync = Object.assign({ code: DEFAULT_CODE, enabled: true }, s.sync || {});
   out.meta = Object.assign({ pristine: false }, s.meta || {});
@@ -109,7 +110,6 @@ export function commit({ soft = false, push = true } = {}) {
 export function renderAll() {
   renderHero();
   renderDday();
-  renderTodo();
   renderHomeGoals();
   renderCalendar();
   renderSyncBadge();

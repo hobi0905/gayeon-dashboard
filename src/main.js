@@ -3,10 +3,10 @@
    앱 진입점 — 부팅 · 초기화 · 테스트 훅(window.__GD)
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, todayISO, uid } from './lib/helpers.js';
+import { todayISO } from './lib/helpers.js';
 import { CATEGORY_COLORS, CATEGORY_PALETTE, EVENT_CAT_LABEL, EVENT_CATS, EXPENSE_CATS, IMG_ADJUST_KINDS, INCOME_CATS, LEGACY_EXPENSE_CAT, normalizeLoans } from './config/constants.js';
 import { ui } from './state/uiState.js';
-import { commit, initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js';
+import { initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js';
 import { catOptionsFor, categoryColor, categoryIcon, customCats, expenseCatOptions, savingCatOptions } from './domain/categories.js';
 import { entriesOn, financeStats, goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum, incomeOn, loanTotalPrincipal, plannedOn, savedOn, spentOn } from './domain/finance.js';
 import { nextSubDate, subCycleLabel, subStartDate } from './domain/subs.js';
@@ -26,26 +26,12 @@ import { photoAdjustPanel } from './ui/settings.js';
 import { openCalendarModal, renderCalendarModal } from './ui/calendarModal.js';
 import './ui/actions.js';
 
-/* ───────────── todo form ───────────── */
-function bindTodo() {
-  const form = $('#todoForm');
-  form.addEventListener('submit', ev => {
-    ev.preventDefault();
-    const input = $('#todoInput');
-    const text = input.value.trim(); if (!text) return;
-    state.todo.push({ id: uid(), text, done: false });
-    input.value = '';
-    commit();
-  });
-}
-
 /* ───────────── boot ───────────── */
 function boot() {
   initState();
   if (!Array.isArray(state.habits)) {}
   renderAll();
   bindHeroEditing();
-  bindTodo();
   setupFileInputs();
   tickClock();
   setInterval(tickClock, 1000);

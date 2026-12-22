@@ -1,6 +1,6 @@
 /* ══════════════════════════════════════════════════════
    가연님 대시보드 — ui/home.js
-   홈 화면 — 커버·테마·D-DAY·TO-DO·이달의 목표·캘린더·시계
+   홈 화면 — 커버·테마·D-DAY·이달의 목표·캘린더·시계
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
 import { $, WEEK_KO, daysBetween, esc, fmtDateKo, isoOf, pad2, todayISO, won } from '../lib/helpers.js';
@@ -72,22 +72,6 @@ export function renderDday() {
     </div>
     <div class="dday-meta"><span>${fmtDateKo(first.date)}</span><span class="tag ${esc(first.type)}">${esc(first.type)}</span></div>
     ${next ? `<div class="dday-next">다음 · ${esc(next.name)} <b>${ddayLabel(next.date)}</b></div>` : '<div class="dday-next">이번 달은 이 일정 하나만 남았어요 🤍</div>'}`;
-}
-
-/* ───────────── todo ───────────── */
-export function renderTodo() {
-  const list = $('#todoList');
-  if (!state.todo.length) {
-    list.innerHTML = '<li class="todo-empty">아직 할 일이 없어요. 가볍게 하나 적어볼까요?</li>';
-    return;
-  }
-  list.innerHTML = state.todo.map(t => `
-    <li class="todo-item ${t.done ? 'done' : ''}">
-      <button class="chk" data-act="todo-toggle" data-id="${t.id}" aria-label="체크">${t.done ? '✓' : ''}</button>
-      <span class="t">${esc(t.text)}</span>
-      <button class="edit" data-act="todo-edit" data-id="${t.id}" aria-label="수정" title="수정">✏️</button>
-      <button class="del" data-act="todo-del" data-id="${t.id}" aria-label="삭제">✕</button>
-    </li>`).join('');
 }
 
 /* ───────────── home · 이달의 목표 (STUDY month 목표와 같은 데이터) ───────────── */

@@ -93,8 +93,9 @@ const gotoHomeCalendar = dateStr => {
   ok($('#pageTitle').textContent.trim() === 'My Dashboard', '기본 제목 표시', $('#pageTitle').textContent);
   ok($('#quoteText').textContent.includes('호비랑 서리'), '기본 인용구 표시');
   ok($$('.nav-btn').length === 6, '네비게이션 버튼 6개', $$('.nav-btn').length);
-  ok($$('.block-title').some(h => h.textContent.trim() === 'TO-DO List'), 'TODO 카드 제목 TO-DO List');
-  ok(!/SIMPLE TODO/.test($('#app').textContent), 'SIMPLE TODO 문구 제거');
+  ok(!$$('.block-title').some(h => h.textContent.trim() === 'TO-DO List'), '홈 TO-DO List 카드 제거');
+  ok(!$('#todoForm') && !$('#todoList') && !$('#todoInput'), 'TO-DO 입력·목록 DOM 제거');
+  ok(!/TO-DO List|SIMPLE TODO/.test($('#app').textContent), '홈에 TO-DO 문구 없음');
   ok(($('#avatarImg').getAttribute('src') || '').includes('profile-avatar'), '프로필 아바타 표시', $('#avatarImg').getAttribute('src'));
   ok(!!$('#ddayCard .dday-num'), 'D-DAY 카드 렌더');
   const ddayText0 = $('#ddayCard').textContent;
@@ -679,22 +680,17 @@ const gotoHomeCalendar = dateStr => {
   ok($('#modalBody').textContent.includes('jsdom 목표 수정됨'), '목표 이름 수정 반영');
   ok(w.__GD.state.study.today.some(x => x.text === 'jsdom 목표 수정됨'), '수정이 저장 데이터에도 반영');
 
-  console.log('▸ 수정 기능 — 홈 TO-DO List');
+  console.log('▸ 홈 TO-DO List 제거');
   click($('[data-act="modal-close"]'));
-  $('#todoInput').value = '테스트 할일';
-  submit($('#todoForm'));
-  await tick();
-  const todoRow = () => $$('#todoList .todo-item').find(r => r.textContent.includes('테스트 할일'));
-  ok(!!todoRow() && !!todoRow().querySelector('[data-act="todo-edit"]'), 'TO-DO에 ✏️ 수정 버튼');
-  click(todoRow().querySelector('[data-act="todo-edit"]'));
-  await tick();
-  tp = doc.querySelector('.prompt');
-  ok(!!tp && fld(tp, 'text').value === '테스트 할일', 'TO-DO 수정 창 값');
-  fld(tp, 'text').value = '테스트 할일 수정';
-  click(tp.querySelector('[data-x="ok"]'));
-  await tick();
-  ok(!!$$('#todoList .todo-item').find(r => r.textContent.includes('테스트 할일 수정')), 'TO-DO 수정 반영');
-  ok(w.__GD.state.todo.some(t => t.text === '테스트 할일 수정'), 'TO-DO 수정이 저장 데이터에 반영');
+  ok(!$('#todoForm') && !$('#todoList'), 'TO-DO List 입력·목록이 홈에 없음');
+  ok(!$('[data-act="todo-toggle"], [data-act="todo-del"], [data-act="todo-edit"]'), 'TO-DO 동작 버튼 없음');
+  const legacyTodo = w.__GD.normalize({ todo: [{ id: 't1', text: '예전 할 일', done: false }] });
+  ok(legacyTodo.todo.length === 1 && legacyTodo.todo[0].text === '예전 할 일', '예전 todo 데이터는 normalize에서 보존');
+  w.__GD.state.todo.push({ id: 'legacy1', text: '예전 할일', done: false });
+  w.__GD.renderAll();
+  ok(!doc.body.textContent.includes('예전 할일'), 'todo 데이터가 남아 있어도 홈에 그려지지 않음');
+  w.__GD.state.todo.pop();
+  w.__GD.renderAll();
 
   console.log('▸ 수정 기능 — 한줄일기');
   click($('[data-act="open-memo"]'));
@@ -786,7 +782,7 @@ const gotoHomeCalendar = dateStr => {
   ok(/\.pf-grid\{[^}]*grid-template-columns:repeat\(auto-fit,minmax\(160px,1fr\)\)/.test(css), '수정 창 입력칸 자동 2열 그리드');
   ok(/\.pf\.full\{[^}]*grid-column:1\/-1/.test(css), '날짜·본문 칸은 전체 폭');
   ok(/input,select,textarea\{text-align:left/.test(css), 'input·select·textarea 왼쪽 정렬 규칙');
-  ok(/\.todo-item \.edit\{/.test(css), 'TO-DO 수정 버튼 스타일');
+  ok(!/\.todo-/.test(css), 'TO-DO 전용 CSS 정리');
   ok(/\.habit-grid \.hn \.hx,\.habit-grid \.hn \.he\{[^}]*opacity:0/.test(css), '습관 수정·삭제 버튼 스타일');
   ok(/\.note-card \.ntag\{/.test(css), '메모 태그 스타일');
   const html2 = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
