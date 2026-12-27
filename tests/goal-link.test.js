@@ -376,7 +376,7 @@ const pad = n => String(n).padStart(2, '0');
   ok(manyText().includes('총 −₩297,000'), '총액은 5건 합계(297,000)', manyText());
   ok(manyCard().querySelector('.gu-left').textContent.includes('남은 돈 ₩203,000'), '남은 돈 = 500,000 − 297,000', manyCard().querySelector('.gu-left').textContent);
   const rowNames = manyRowEls().map(r => r.querySelector('.gu-name').textContent.trim());
-  ok(rowNames[0] === '숙소 예약금' && rowNames[rowNames.length - 1] === '맛집 예약금', '최신 날짜가 위로 정렬', rowNames.join(' / '));
+  ok(rowNames[0] === '맛집 예약금' && rowNames[rowNames.length - 1] === '숙소 예약금', '가장 오래된 날짜가 위로 정렬(시간순)', rowNames.join(' / '));
   ok(manyRowEls().every(r => r.querySelector('.gu-date') && r.querySelector('.gu-amt')), '각 행에 날짜·금액 유지');
 
   /* 4건 — 경계값에서도 자르지 않는다 */
@@ -389,6 +389,27 @@ const pad = n => String(n).padStart(2, '0');
   st.finance.expenses = st.finance.expenses.filter(e => !['m3', 'm4'].includes(e.id));
   GD.renderAll();
   ok(!/외\s?\d+건\s?더/.test(manyText()) && manyRowEls().length === 2 && manyText().includes('기차표') === false, '2건일 때 2건만 표시', `${manyRowEls().length}행 · ${manyText()}`);
+
+  /* 연도를 넘어가는 날짜(작년 12/26 → 올해 1/9 → 1/23 → 2/23 → 3/23)도 오래된 날짜가 위로 */
+  st.finance.goals.push({ id: 'g-year', name: '고시원 입주/백수 대비금/다이어트', target: 2500000, saved: 2200000, deadline: '' });
+  [
+    { id: 'y03', date: '2027-03-23', title: '고시원 입실료', amount: 460000 },
+    { id: 'y02', date: '2027-02-23', title: '고시원 입실료', amount: 460000 },
+    { id: 'y01', date: '2027-01-23', title: '고시원 입실료', amount: 610000 },
+    { id: 'y00', date: '2027-01-09', title: '이사비용(G car 예약하기)', amount: 85000 },
+    { id: 'yp', date: '2026-12-26', title: '마운자로 처방', amount: 310000 },
+  ].forEach(x => st.finance.expenses.push({ type: 'expense', cat: '기타', fromGoalId: 'g-year', ...x }));
+  GD.renderAll();
+  const yearCard = () => $$('#modalBody .goal-card').find(c => c.textContent.includes('고시원 입주/백수 대비금/다이어트'));
+  const yearRows = () => Array.from(yearCard().querySelectorAll('.gu-row'));
+  const yearDates = yearRows().map(r => r.querySelector('.gu-date').textContent.trim());
+  const yearNames = yearRows().map(r => r.querySelector('.gu-name').textContent.trim());
+  ok(yearDates.join(',') === '12/26,1/9,1/23,2/23,3/23', '연도가 넘어가도 시간순(12/26→1/9→1/23→2/23→3/23)', yearDates.join(','));
+  ok(yearNames.join(',') === '마운자로 처방,이사비용(G car 예약하기),고시원 입실료,고시원 입실료,고시원 입실료', '날짜순으로 내역 이름 정렬', yearNames.join(','));
+  ok(yearCard().querySelector('.gu-sum').textContent.includes('총 −₩1,925,000') && yearCard().querySelector('.gu-left').textContent.includes('남은 돈 ₩275,000'), '총액·남은 돈 유지', yearCard().textContent.replace(/\s+/g, ' ').slice(0, 160));
+  st.finance.goals = st.finance.goals.filter(g => g.id !== 'g-year');
+  st.finance.expenses = st.finance.expenses.filter(e => !['y03', 'y02', 'y01', 'y00', 'yp'].includes(e.id));
+  GD.renderAll();
 
   /* 정리 */
   st.finance.goals = st.finance.goals.filter(g => g.id !== 'g-many');

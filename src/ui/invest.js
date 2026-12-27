@@ -166,7 +166,8 @@ export function renderInvestModal() {
         const target = Number(g.target) || 0, fromBook = goalSavingSum(g), saved = goalSavedTotal(g);
         const pct = target > 0 ? Math.min(100, Math.round(saved / target * 100)) : 0;
         const left = g.deadline ? daysBetween(todayISO(), g.deadline) : null;
-        const used = goalUsedEntries(g).slice().sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+        /* 모은 돈 사용은 시간순 — 가장 오래된 날짜가 맨 위(과거 날짜도 그대로). 같은 날짜는 id 순으로 안정 유지 */
+        const used = goalUsedEntries(g).slice().sort((a, b) => String(a.date || '').localeCompare(String(b.date || '')) || String(a.id || '').localeCompare(String(b.id || '')));
         const usedSum = used.reduce((s, e) => s + amtOf(e), 0);
         return `<div class="goal-card">
           <div class="goal-top">
