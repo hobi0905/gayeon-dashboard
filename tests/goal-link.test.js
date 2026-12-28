@@ -418,20 +418,24 @@ const pad = n => String(n).padStart(2, '0');
   ok(!$$('#modalBody .goal-card').some(c => c.textContent.includes('제주 여행 자금')), '정리 후 테스트 목표 카드 사라짐');
   click($('[data-act="modal-close"]'));
 
-  /* ───────────── 12. 저축·투자 상세 — 모은 돈 사용 함께 보기 · 남은 금액 ───────────── */
-  console.log('▸ 저축·투자 상세 — 모은 돈 사용 함께 · 이번 달 남은 금액');
+  /* ───────────── 12. 저축·투자 상세 — 기존(모은 금액)·전월 이월 반영 · 모은 돈 사용 함께 보기 ───────────── */
+  console.log('▸ 저축·투자 상세 — 기존(모은 금액)·전월 이월 · 모은 돈 사용 함께');
   const cssSrc = fs.readFileSync(path.join(ROOT, 'styles/modals.css'), 'utf8');
   ok(/\.fd-row\{[^}]*display:grid[^}]*grid-template-areas/.test(cssSrc), '상세 행은 그리드(날짜·내역·금액 윗줄 / 카테고리 아랫줄)');
   ok(/\.fd-cat\{[^}]*white-space:normal[^}]*overflow-wrap:anywhere/.test(cssSrc), '카테고리 알약은 줄바꿈 허용(가로 넘침 방지)');
   ok(/\.fd-amt\{[^}]*white-space:nowrap/.test(cssSrc), '금액은 한 줄 고정');
   ok(/\.chart-legend \.lb\{[^}]*white-space:normal/.test(cssSrc) && !/\.chart-legend \.lb\{[^}]*text-overflow:ellipsis/.test(cssSrc), '범례의 긴 목표 이름도 잘리지 않고 접힘');
-  ok(/\.fd-sum-grid\{[^}]*repeat\(3,minmax\(0,1fr\)\)/.test(cssSrc), '남은 금액 요약 3칸 그리드');
+  ok(/\.fd-sum-grid\{[^}]*repeat\(3,minmax\(0,1fr\)\)/.test(cssSrc), '요약 3칸 그리드');
+  ok(/\.fs-k small\{[^}]*display:block/.test(cssSrc) && /\.fd-sum-carry\{/.test(cssSrc) && /\.fg-break \.fg-carry\{/.test(cssSrc) && /\.fg-break \.fg-carry\.neg\{/.test(cssSrc), '기존·이월 전용 스타일(요약 줄·목표 내역 강조)');
 
   const savedExpensesBak = st.finance.expenses;
   const savedGoalsBak = st.finance.goals;
   const nextD = new Date(y, m, 1);   /* 다음 달 1일 */
   const ny = nextD.getFullYear(), nm = nextD.getMonth() + 1;
   const ncm = `${ny}-${pad(nm)}`;
+  const d2 = new Date(y, m + 1, 1), d3 = new Date(y, m + 2, 1);
+  const fcm = `${d2.getFullYear()}-${pad(d2.getMonth() + 1)}`;   /* 2개월 뒤 (2027-02) */
+  const mcm = `${d3.getFullYear()}-${pad(d3.getMonth() + 1)}`;   /* 3개월 뒤 (2027-03) */
   st.finance.goals = [
     { id: 'sg1', name: '고시원 입주/백수 대비금/다이어트', target: 2500000, saved: 300000, deadline: '' },
     { id: 'sg2', name: '서울 여행 자금', target: 300000, saved: 55000, deadline: '' },
@@ -444,6 +448,10 @@ const pad = n => String(n).padStart(2, '0');
     { id: 'sn1', date: `${ncm}-05`, type: 'saving', title: '고시원 대비금', cat: '[목표] 고시원 입주/백수 대비금/다이어트', amount: 300000, memo: '' },
     { id: 'sn2', date: `${ncm}-09`, type: 'expense', title: '이사비용', cat: '주거·통신', amount: 85000, fromGoalId: 'sg1' },
     { id: 'sn3', date: `${ncm}-21`, type: 'expense', title: '고시원 입실료', cat: '주거·통신', amount: 610000, fromGoalId: 'sg1' },
+    { id: 'sf1', date: `${fcm}-05`, type: 'saving', title: '백수대비금', cat: '[목표] 고시원 입주/백수 대비금/다이어트', amount: 600000, memo: '' },
+    { id: 'sf2', date: `${fcm}-23`, type: 'expense', title: '고시원 입실료', cat: '주거·통신', amount: 460000, fromGoalId: 'sg1' },
+    { id: 'sf3', date: `${fcm}-25`, type: 'saving', title: '백수대비금', cat: '[목표] 고시원 입주/백수 대비금/다이어트', amount: 600000, memo: '' },
+    { id: 'sm1', date: `${mcm}-23`, type: 'expense', title: '고시원 입실료', cat: '주거·통신', amount: 460000, fromGoalId: 'sg1' },
   ];
   GD.renderAll();
   click($('[data-act="open-finance"]'));
@@ -454,12 +462,29 @@ const pad = n => String(n).padStart(2, '0');
   await tick();
   ok(/저축·투자 상세/.test($('#modalTitle').textContent), '저축·투자 카드 → 저축·투자 상세', $('#modalTitle').textContent);
 
-  const sumCells = () => $$('#modalBody .fd-sum .fs-cell').map(c => ({ k: c.querySelector('.fs-k').textContent.trim(), v: c.querySelector('.fs-v').textContent.trim(), cls: c.className }));
+  const sumCells = () => $$('#modalBody .fd-sum .fs-cell').map(c => ({
+    k: c.querySelector('.fs-k').childNodes[0].textContent.trim(),
+    sub: ((c.querySelector('.fs-k small') || {}).textContent || '').trim(),
+    v: c.querySelector('.fs-v').textContent.trim(),
+    cls: c.className,
+  }));
+  const sumCarry = () => { const e = $('#modalBody .fd-sum-carry'); return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; };
+
+  /* savingCarryover 단위 확인 — 기존(g.saved)은 한 번만, 선택한 달보다 앞선 달만 */
+  const carNow = GD.savingCarryover(cm);
+  const carJan = GD.savingCarryover(ncm);
+  const carMar = GD.savingCarryover(mcm);
+  const cOf = (arr, key) => arr.find(x => x.key === key) || {};
+  ok(cOf(carNow, 'goal:sg1').base === 300000 && cOf(carNow, 'goal:sg1').carry === 0 && cOf(carNow, 'goal:sg2').base === 55000 && cOf(carNow, 'goal:sg2').carry === 0, '2026-12 기존: 고시원 300,000 · 서울 여행 자금 55,000 (앞선 달 원장 없음 → 이월 0)', JSON.stringify(carNow));
+  ok(cOf(carJan, 'goal:sg1').base === 300000 && cOf(carJan, 'goal:sg1').carry === 90000 && cOf(carJan, 'goal:sg2').base === 55000 && cOf(carJan, 'goal:sg2').carry === 250000, '2027-01 기존·이월: 고시원 300,000 + 12월 90,000 · 서울 55,000 + 250,000 (1·2·3월 원장은 제외)', JSON.stringify(carJan));
+  ok(cOf(carMar, 'goal:sg1').base === 300000 && cOf(carMar, 'goal:sg1').carry === 435000 && cOf(carMar, 'goal:sg2').carry === 250000, '2027-03 기존·이월: 고시원 300,000 + (12월 90,000 − 1월 395,000 + 2월 740,000) = 435,000 · 서울 250,000 (3월 원장 제외)', JSON.stringify(carMar));
+
   const cNow = sumCells();
-  ok(cNow.length === 3 && cNow[0].k === '저축·투자' && cNow[0].v === '+₩650,000', '요약 1칸 = 저축·투자 +₩650,000', JSON.stringify(cNow[0]));
-  ok(!!cNow[1] && cNow[1].k === '모은 돈 사용' && cNow[1].v === '−₩310,000', '요약 2칸 = 모은 돈 사용 −₩310,000', JSON.stringify(cNow[1]));
-  ok(!!cNow[2] && cNow[2].k === '남은 금액' && cNow[2].v === '₩340,000' && !/neg/.test(cNow[2].cls), '요약 3칸 = 남은 금액 ₩340,000 (650,000 − 310,000)', JSON.stringify(cNow[2]));
-  ok(!$('#modalBody .fd-sum-warn'), '남은 금액이 플러스면 경고 문구 없음');
+  ok(cNow.length === 3 && cNow[0].k === '저축·투자' && cNow[0].v === '+₩650,000', '요약 1칸 = 그 달 저축·투자 +₩650,000', JSON.stringify(cNow[0]));
+  ok(!!cNow[1] && cNow[1].k === '모은 돈 사용' && cNow[1].v === '−₩310,000', '요약 2칸 = 그 달 모은 돈 사용 −₩310,000', JSON.stringify(cNow[1]));
+  ok(!!cNow[2] && cNow[2].k === '누적 잔액' && cNow[2].sub === '기존·이월 포함' && cNow[2].v === '₩695,000' && !/neg/.test(cNow[2].cls), '요약 3칸 = 누적 잔액 ₩695,000 (기존 355,000 + 650,000 − 310,000)', JSON.stringify(cNow[2]));
+  ok(sumCarry() === '기존 ₩355,000 포함', '요약 아래 기존 금액 줄 = 기존 ₩355,000 포함 (30만 + 5.5만)', sumCarry());
+  ok(!$('#modalBody .fd-sum-warn'), '누적 잔액이 플러스면 경고 문구 없음');
 
   /* 목표·카테고리별 남은 금액 — 같은 목표의 저축과 모은 돈 사용을 한 줄로 묶는다 */
   ok(/\.fd-goal-row\{[^}]*display:grid[^}]*grid-template-areas/.test(cssSrc), '목표별 남은 금액 행은 그리드(이름·남은 금액 윗줄 / 내역 아랫줄)');
@@ -472,16 +497,19 @@ const pad = n => String(n).padStart(2, '0');
     rem: r.querySelector('.fg-rem').textContent.trim(),
     remCls: r.querySelector('.fg-rem').className,
     brk: r.querySelector('.fg-break').textContent.trim(),
+    carry: ((r.querySelector('.fg-carry') || {}).textContent || '').trim(),
+    carryCls: (r.querySelector('.fg-carry') || {}).className || '',
     dot: !!r.querySelector('.fg-dot'),
     dotBg: (r.querySelector('.fg-dot') || {}).style ? r.querySelector('.fg-dot').style.background : '',
   }));
   const gNow = gRows();
   ok(gNow.length === 2, '이번 달 목표별 행 2개 (고시원 · 서울 여행 자금)', gNow.map(g => g.name).join(' / '));
-  ok(!!gNow[0] && gNow[0].name === '[목표] 고시원 입주/백수 대비금/다이어트' && gNow[0].rem === '₩90,000' && !/neg/.test(gNow[0].remCls), '고시원 목표: 저축 400,000 − 사용 310,000 = ₩90,000', JSON.stringify(gNow[0]));
-  ok(!!gNow[0] && gNow[0].brk === '저축 +₩400,000 · 사용 −₩310,000' && gNow[0].dot, '고시원 목표 내역 = 저축 +₩400,000 · 사용 −₩310,000 (+ 색 점)', gNow[0] && gNow[0].brk);
-  ok(!!gNow[1] && gNow[1].name === '[목표] 서울 여행 자금' && gNow[1].rem === '₩250,000' && gNow[1].brk === '저축 +₩250,000 · 사용 −₩0', '서울 여행 자금 목표: 저축 150,000 + 100,000 = ₩250,000 · 사용 0', JSON.stringify(gNow[1]));
+  ok(!!gNow[0] && gNow[0].name === '[목표] 고시원 입주/백수 대비금/다이어트' && gNow[0].rem === '₩390,000' && !/neg/.test(gNow[0].remCls), '2026-12 고시원: 기존 300,000 + 저축 400,000 − 사용 310,000 = ₩390,000', JSON.stringify(gNow[0]));
+  ok(!!gNow[0] && gNow[0].brk === '기존 ₩300,000 · 저축 +₩400,000 · 사용 −₩310,000' && gNow[0].carry === '기존 ₩300,000' && gNow[0].dot, '2026-12 고시원 내역 = 기존 ₩300,000 · 저축 +₩400,000 · 사용 −₩310,000', gNow[0] && gNow[0].brk);
+  ok(!!gNow[1] && gNow[1].name === '[목표] 서울 여행 자금' && gNow[1].rem === '₩305,000' && gNow[1].brk === '기존 ₩55,000 · 저축 +₩250,000 · 사용 −₩0', '2026-12 서울 여행 자금: 기존 55,000 + 저축 250,000 = ₩305,000', JSON.stringify(gNow[1]));
   ok(gNow.every(g => g.dot && g.dotBg) && gNow[0].dotBg !== gNow[1].dotBg, '목표마다 색 점이 서로 다른 색으로 표시', gNow.map(g => g.dotBg).join(' / '));
-  ok(!$('#modalBody .fg-break .in') && $$('#modalBody .fg-break .fg-in').length === 2 && $$('#modalBody .fg-break .fg-out').length === 2, '내역 강조는 입력칸 클래스(.in)와 겹치지 않는 전용 클래스(.fg-in/.fg-out)');
+  ok($$('#modalBody .fg-break .fg-carry').length === 2 && $$('#modalBody .fg-break .fg-carry.neg').length === 0 && $$('#modalBody .fg-break .fg-in').length === 2 && $$('#modalBody .fg-break .fg-out').length === 2, '기존 금액은 전용 클래스(.fg-carry, 양수) · 저축/사용 강조는 .fg-in/.fg-out');
+  ok(!$('#modalBody .fg-break .in') && $$('#modalBody .fg-break .fg-in').length === 2, '내역 강조는 입력칸 클래스(.in)와 겹치지 않음');
 
   const sRows = () => $$('#modalBody .fd-row');
   ok(sRows().length === 4, '상세 내역 = 그 달 저축 3건 + 모은 돈 사용 1건 = 4행 (다른 달 사용은 제외)', sRows().length);
@@ -499,12 +527,12 @@ const pad = n => String(n).padStart(2, '0');
   ok(!!sRows().every(r => r.querySelector('.fd-meta') && r.querySelector('.fd-meta').contains(r.querySelector('.fd-cat'))), '카테고리 알약은 아랫줄(.fd-meta) 안에 배치');
 
   const legendLbs = $$('#modalBody .chart-legend .lb').map(e => e.textContent.trim());
-  ok(legendLbs.length === 2 && legendLbs.includes('[목표] 고시원 입주/백수 대비금/다이어트') && legendLbs.includes('[목표] 서울 여행 자금') && !legendLbs.includes('의료·건강·피트니스'), '도넛·범례는 저축·투자만 (모은 돈 사용 카테고리 제외)', legendLbs.join(','));
-  ok($$('#modalBody .donut .dseg').length === 2, '도넛 조각 2개 (저축 목표 2개)', $$('#modalBody .donut .dseg').length);
+  ok(legendLbs.length === 2 && legendLbs.includes('[목표] 고시원 입주/백수 대비금/다이어트') && legendLbs.includes('[목표] 서울 여행 자금') && !legendLbs.includes('의료·건강·피트니스'), '도넛·범례는 저축·투자만 (모은 돈 사용·기존 금액 제외)', legendLbs.join(','));
+  ok($$('#modalBody .donut .dseg').length === 2, '도넛 조각 2개 (그 달 저축 목표 2개)', $$('#modalBody .donut .dseg').length);
   const legendPct = $$('#modalBody .chart-legend .pc').map(e => parseInt(e.textContent, 10));
-  ok(legendPct.join(',') === '62,38', '도넛 비중 62% · 38% (400,000 / 250,000)', legendPct.join(','));
+  ok(legendPct.join(',') === '62,38', '도넛 비중 62% · 38% (그 달 저축 400,000 / 250,000)', legendPct.join(','));
 
-  /* 다음 달 — 모은 돈 사용이 저축보다 크면 음수 남은 금액 */
+  /* 다음 달(2027-01) — 기존·전월 이월이 넘어온다 · 활동 없는 서울 여행 자금도 이월로 남는다 */
   click($('[data-act="modal-close"]'));
   await tick();
   click($('[data-act="fin-next"]'));
@@ -512,16 +540,38 @@ const pad = n => String(n).padStart(2, '0');
   click($('#modalBody .stat.saving'));
   await tick();
   const cNext = sumCells();
-  ok(cNext[0].v === '+₩300,000' && cNext[1].v === '−₩695,000', '다음 달 요약: 저축 +₩300,000 · 모은 돈 사용 −₩695,000', `${cNext[0].v} / ${cNext[1].v}`);
-  ok(cNext[2].v === '−₩395,000' && /neg/.test(cNext[2].cls), '다음 달 남은 금액 = 300,000 − 695,000 = −₩395,000 (빨간 음수)', JSON.stringify(cNext[2]));
-  ok(!!$('#modalBody .fd-sum-warn') && $('#modalBody .fd-sum-warn').textContent.includes('₩395,000'), '초과 사용 경고 문구', $('#modalBody .fd-sum-warn') && $('#modalBody .fd-sum-warn').textContent);
+  ok(cNext[0].v === '+₩300,000' && cNext[1].v === '−₩695,000', '2027-01 요약 1·2칸: 저축 +₩300,000 · 모은 돈 사용 −₩695,000', `${cNext[0].v} / ${cNext[1].v}`);
+  ok(cNext[2].v === '₩300,000' && !/neg/.test(cNext[2].cls), '2027-01 누적 잔액 = 기존·이월 695,000 + 300,000 − 695,000 = ₩300,000 (빨간 음수 아님)', JSON.stringify(cNext[2]));
+  ok(sumCarry() === '기존·이월 ₩695,000 포함', '2027-01 이월 줄 = 기존·이월 ₩695,000 포함 (기존 355,000 + 12월 340,000)', sumCarry());
+  ok(!$('#modalBody .fd-sum-warn'), '이번 달만 −395,000이지만 누적 잔액이 플러스라 경고 없음');
   const gNext = gRows();
-  ok(gNext.length === 1 && gNext[0].name === '[목표] 고시원 입주/백수 대비금/다이어트' && gNext[0].rem === '−₩395,000' && /neg/.test(gNext[0].remCls), '다음 달 목표별: 고시원 저축 300,000 − 사용 695,000 = −₩395,000 (빨간 음수)', JSON.stringify(gNext));
-  ok(gNext[0] && gNext[0].brk === '저축 +₩300,000 · 사용 −₩695,000', '다음 달 목표별 내역 = 저축 +₩300,000 · 사용 −₩695,000', gNext[0] && gNext[0].brk);
-  ok(sRows().length === 3 && sRows().map(r => r.querySelector('.fd-amt').textContent.trim()).join(',') === '↗₩300,000,−₩85,000,−₩610,000', '다음 달 상세 3행: 저축 1 + 사용 2 (날짜순)', sRows().map(r => r.querySelector('.fd-amt').textContent.trim()).join(','));
-  ok(sRows()[1].querySelector('.fd-cat.used').textContent.includes('💸 모은 돈 사용 · 고시원 입주/백수 대비금/다이어트'), '다음 달 모은 돈 사용 행도 출처 목표 표시');
+  ok(gNext.length === 2, '2027-01 목표별 2줄 (활동 있는 고시원 + 활동 없는 서울 여행 자금)', gNext.map(g => g.name).join(' / '));
+  ok(gNext[0].name === '[목표] 고시원 입주/백수 대비금/다이어트' && gNext[0].rem === '−₩5,000' && /neg/.test(gNext[0].remCls), '2027-01 고시원: 기존·이월 390,000 + 300,000 − 695,000 = −₩5,000 (빨간 음수)', JSON.stringify(gNext[0]));
+  ok(gNext[0].brk === '기존·이월 ₩390,000 · 저축 +₩300,000 · 사용 −₩695,000' && /fg-carry/.test(gNext[0].carryCls) && !/neg/.test(gNext[0].carryCls), '2027-01 고시원 내역 = 기존·이월 ₩390,000 · 저축 +₩300,000 · 사용 −₩695,000', gNext[0].brk);
+  ok(gNext[1].name === '[목표] 서울 여행 자금' && gNext[1].rem === '₩305,000' && !/neg/.test(gNext[1].remCls) && gNext[1].brk === '기존·이월 ₩305,000 · 저축 +₩0 · 사용 −₩0', '2027-01 서울 여행 자금: 활동 없어도 기존·이월 305,000 그대로 보임', JSON.stringify(gNext[1]));
+  ok(sRows().length === 3 && sRows().map(r => r.querySelector('.fd-amt').textContent.trim()).join(',') === '↗₩300,000,−₩85,000,−₩610,000', '2027-01 상세 3행: 그 달 저축 1 + 사용 2 (날짜순, 이월은 상세 목록에 없음)', sRows().map(r => r.querySelector('.fd-amt').textContent.trim()).join(','));
+  ok(sRows()[1].querySelector('.fd-cat.used').textContent.includes('💸 모은 돈 사용 · 고시원 입주/백수 대비금/다이어트'), '2027-01 모은 돈 사용 행도 출처 목표 표시');
 
-  /* 이번 달 — 모은 돈 사용이 없으면 ₩0 · 남은 금액 = 저축 그대로 */
+  /* 3개월 뒤(2027-03) — 2월 저축이 쌓여 이월이 커진 뒤 사용만 있는 달 */
+  click($('[data-act="modal-close"]'));
+  await tick();
+  click($('[data-act="fin-next"]'));
+  await tick();
+  click($('[data-act="fin-next"]'));
+  await tick();
+  click($('#modalBody .stat.saving'));
+  await tick();
+  const cMar = sumCells();
+  ok(cMar[0].v === '₩0' && cMar[1].v === '−₩460,000', '2027-03 요약 1·2칸: 저축 ₩0 · 모은 돈 사용 −₩460,000', `${cMar[0].v} / ${cMar[1].v}`);
+  ok(cMar[2].v === '₩580,000' && !/neg/.test(cMar[2].cls), '2027-03 누적 잔액 = 기존·이월 1,040,000 − 460,000 = ₩580,000', JSON.stringify(cMar[2]));
+  ok(sumCarry() === '기존·이월 ₩1,040,000 포함', '2027-03 이월 줄 = 기존·이월 ₩1,040,000 포함 (2월 저축 1,200,000 반영)', sumCarry());
+  const gMar = gRows();
+  ok(gMar.length === 2 && gMar[0].name === '[목표] 고시원 입주/백수 대비금/다이어트' && gMar[0].rem === '₩275,000' && gMar[0].brk === '기존·이월 ₩735,000 · 저축 +₩0 · 사용 −₩460,000', '2027-03 고시원: 기존·이월 735,000 − 460,000 = ₩275,000', JSON.stringify(gMar[0]));
+  ok(gMar[1].name === '[목표] 서울 여행 자금' && gMar[1].rem === '₩305,000' && gMar[1].brk === '기존·이월 ₩305,000 · 저축 +₩0 · 사용 −₩0', '2027-03 서울 여행 자금 이월 유지 ₩305,000', JSON.stringify(gMar[1]));
+  ok(sRows().length === 1 && sRows()[0].querySelector('.fd-amt').textContent.trim() === '−₩460,000', '2027-03 상세 1행(모은 돈 사용만, 그 달 것만)', sRows().map(r => r.querySelector('.fd-amt').textContent.trim()).join(','));
+  ok($$('#modalBody .chart-empty').length === 1 && /비율이 없어요/.test($('#modalBody .chart-empty').textContent), '2027-03 저축 없음 → 도넛 자리에 빈 안내');
+
+  /* 이번 달 — 모은 돈 사용이 없으면 ₩0 · 누적 잔액 = 기존 + 저축 그대로 */
   click($('[data-act="modal-close"]'));
   await tick();
   click($('[data-act="fin-today"]'));
@@ -531,27 +581,61 @@ const pad = n => String(n).padStart(2, '0');
   click($('#modalBody .stat.saving'));
   await tick();
   const cNoUse = sumCells();
-  ok(cNoUse[1].v === '₩0' && cNoUse[2].v === '₩650,000' && !/neg/.test(cNoUse[2].cls), '모은 돈 사용 0건이면 ₩0 · 남은 금액 = 저축 합계 ₩650,000', `${cNoUse[1].v} / ${cNoUse[2].v}`);
+  ok(cNoUse[1].v === '₩0' && cNoUse[2].v === '₩1,005,000' && !/neg/.test(cNoUse[2].cls), '모은 돈 사용 0건이면 ₩0 · 누적 잔액 = 기존 355,000 + 저축 650,000 = ₩1,005,000', `${cNoUse[1].v} / ${cNoUse[2].v}`);
   ok(sRows().length === 3 && $$('#modalBody .fd-cat.used').length === 0 && !$('#modalBody .is-used'), '모은 돈 사용 0건이면 저축 3행만');
   const gNoUse = gRows();
-  ok(gNoUse.length === 2 && gNoUse[0].rem === '₩400,000' && gNoUse[1].rem === '₩250,000' && gNoUse.every(g => g.brk.endsWith('사용 −₩0')), '모은 돈 사용 0건이면 목표별 남은 금액 = 저축 그대로', JSON.stringify(gNoUse));
+  ok(gNoUse.length === 2 && gNoUse[0].rem === '₩700,000' && gNoUse[1].rem === '₩305,000' && gNoUse.every(g => g.brk.includes('사용 −₩0') && g.brk.includes('기존 ₩')), '모은 돈 사용 0건이면 목표별 남은 금액 = 기존 + 저축 그대로', JSON.stringify(gNoUse));
 
-  /* 직접 호출 — 목표 아닌 저축 카테고리 · 지워진 목표의 사용 */
+  /* 직접 호출 — 목표 아닌 저축 카테고리 · 지워진 목표의 사용 · 기존·이월(음수 포함) */
   const gEdge = GD.savingCategoryGroups(
     [{ date: '2026-12-01', cat: '[주식] ETF', amount: 50000 }, { date: '2026-12-02', cat: '[목표] 서울 여행 자금', amount: 10000 }],
     [{ date: '2026-12-03', fromGoalId: 'ghost', amount: 5000 }, { date: '2026-12-04', fromGoalId: 'sg2', amount: 4000 }],
   );
   ok(gEdge.length === 3 && gEdge.map(g => g.label).join(',') === '[주식] ETF,[목표] 서울 여행 자금,모은 돈', '목표 아닌 저축 카테고리·지워진 목표의 사용도 각자 한 줄', gEdge.map(g => g.label).join(','));
-  ok(gEdge[1].saved === 10000 && gEdge[1].used === 4000 && gEdge[1].remaining === 6000, '같은 목표(이름·id)로 저축과 사용이 한 줄에 합쳐짐', JSON.stringify(gEdge[1]));
+  ok(gEdge[1].saved === 10000 && gEdge[1].used === 4000 && gEdge[1].remaining === 6000, '같은 목표(이름·id)로 저축과 사용이 한 줄에 합쳐짐 (기존·이월 없으면 저축 − 사용)', JSON.stringify(gEdge[1]));
   ok(gEdge[2].remaining === -5000, '지워진 목표의 사용은 남은 금액 음수', JSON.stringify(gEdge[2]));
+  const gCarry = GD.savingCategoryGroups(
+    [{ date: '2027-01-05', cat: '[목표] 고시원 입주/백수 대비금/다이어트', amount: 300000 }],
+    [{ date: '2027-01-21', fromGoalId: 'sg1', amount: 610000 }],
+    [
+      { key: 'goal:sg1', label: '[목표] 고시원 입주/백수 대비금/다이어트', name: '고시원 입주/백수 대비금/다이어트', isGoal: true, base: 300000, carry: 90000 },
+      { key: 'goal:sg2', label: '[목표] 서울 여행 자금', name: '서울 여행 자금', isGoal: true, base: 55000, carry: 250000 },
+      { key: 'cat:[주식] ETF', label: '[주식] ETF', name: '[주식] ETF', isGoal: false, base: 0, carry: -50000 },
+    ],
+  );
+  const cOfG = (key) => gCarry.find(g => g.key === key) || {};
+  ok(gCarry.length === 3, '기존·이월이 있으면 그 달 활동이 없는 목표·카테고리도 줄로 남음', gCarry.map(g => g.key).join(','));
+  ok(cOfG('goal:sg1').base === 300000 && cOfG('goal:sg1').carry === 90000 && cOfG('goal:sg1').opening === 390000 && cOfG('goal:sg1').remaining === 80000, '고시원 기존 300,000 + 이월 90,000 + 저축 300,000 − 사용 610,000 = 80,000', JSON.stringify(cOfG('goal:sg1')));
+  ok(cOfG('goal:sg2').saved === 0 && cOfG('goal:sg2').used === 0 && cOfG('goal:sg2').opening === 305000 && cOfG('goal:sg2').remaining === 305000, '활동 없는 서울 여행 자금 = 기존 55,000 + 이월 250,000 = 305,000', JSON.stringify(cOfG('goal:sg2')));
+  ok(cOfG('cat:[주식] ETF').opening === -50000 && cOfG('cat:[주식] ETF').remaining === -50000, '음수 이월(−50,000) 카테고리도 그대로', JSON.stringify(cOfG('cat:[주식] ETF')));
 
-  /* 저축도 사용도 없으면 0 · 빈 상태 */
+  /* 기존·이월도 저축·사용도 없으면 0 · 빈 상태 */
   st.finance.expenses = [];
+  st.finance.goals = st.finance.goals.map(g => Object.assign({}, g, { saved: 0 }));
   GD.renderAll();
   const cEmpty = sumCells();
-  ok(cEmpty.every(c => c.v === '₩0'), '내역 없는 달은 요약 3칸 모두 ₩0', cEmpty.map(c => c.v).join(','));
+  ok(cEmpty.every(c => c.v === '₩0'), '내역·기존 금액 없는 달은 요약 3칸 모두 ₩0', cEmpty.map(c => c.v).join(','));
+  ok(cEmpty[2].k === '누적 잔액', '3칸 이름은 누적 잔액', cEmpty[2].k);
+  ok(!sumCarry(), '기존·이월 0이면 요약 아래 이월 줄 없음', sumCarry());
   ok(sRows().length === 0 && $('#modalBody .empty') && /내역이 아직 없어요/.test($('#modalBody').textContent), '내역 없는 달은 빈 상태 안내');
-  ok(gCards().length === 0, '내역 없는 달은 목표별 남은 금액 카드도 없음');
+  ok(gCards().length === 0, '기존·이월도 내역도 없는 달은 목표별 남은 금액 카드도 없음');
+
+  /* 누적 잔액이 음수일 때만 빨간 누적 잔액 + 경고 (기존 금액이 있어도 초과 사용이면) */
+  st.finance.goals = [
+    { id: 'sg1', name: '고시원 입주/백수 대비금/다이어트', target: 2500000, saved: 300000, deadline: '' },
+    { id: 'sg2', name: '서울 여행 자금', target: 300000, saved: 55000, deadline: '' },
+  ];
+  st.finance.expenses = [
+    { id: 'nx1', date: `${cm}-10`, type: 'expense', title: '큰 지출', cat: '기타', amount: 2000000, fromGoalId: 'sg1' },
+  ];
+  GD.renderAll();
+  const cNeg = sumCells();
+  ok(cNeg[2].v === '−₩1,645,000' && /neg/.test(cNeg[2].cls), '누적 잔액이 음수면 빨간 −₩1,645,000 (기존 355,000 − 2,000,000)', JSON.stringify(cNeg[2]));
+  ok(sumCarry() === '기존 ₩355,000 포함', '음수여도 기존·이월 줄은 그대로 보임', sumCarry());
+  ok(!!$('#modalBody .fd-sum-warn') && $('#modalBody .fd-sum-warn').textContent.includes('₩1,645,000'), '누적 잔액이 정말 음수일 때만 경고 문구', $('#modalBody .fd-sum-warn') && $('#modalBody .fd-sum-warn').textContent);
+  const gNeg = gRows();
+  ok(gNeg.length === 2 && gNeg[0].rem === '−₩1,700,000' && /neg/.test(gNeg[0].remCls) && gNeg[0].brk === '기존 ₩300,000 · 저축 +₩0 · 사용 −₩2,000,000', '음수 목표: 고시원 기존 300,000 − 2,000,000 = −₩1,700,000', JSON.stringify(gNeg[0]));
+  ok(gNeg[1].rem === '₩55,000' && gNeg[1].brk === '기존 ₩55,000 · 저축 +₩0 · 사용 −₩0', '서울 여행 자금 기존 55,000은 그대로', JSON.stringify(gNeg[1]));
 
   /* 정리 — 원래 배열·목표 그대로 되돌림 */
   st.finance.expenses = savedExpensesBak;

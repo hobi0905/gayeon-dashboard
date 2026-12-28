@@ -339,8 +339,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 /* 저축·투자 상세 — 이번 달 남은 금액 요약 (저축·투자 − 모은 돈 사용) */
 .fd-sum{padding:11px 12px;gap:7px;background:linear-gradient(160deg,#f7fbff,#fdfeff);}
 .fd-sum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
-.fs-cell{display:flex;flex-direction:column;gap:1px;min-width:0;padding:7px 8px;border-radius:11px;background:#fff;border:1px solid #eaf3fb;}
+.fs-cell{display:flex;flex-direction:column;justify-content:space-between;gap:1px;min-width:0;padding:7px 8px;border-radius:11px;background:#fff;border:1px solid #eaf3fb;}
 .fs-k{font-size:11px;color:#93a9ba;letter-spacing:.02em;line-height:1.4;word-break:keep-all;}
+.fs-k small{display:block;font-size:9.5px;font-weight:500;color:#a3b6c5;letter-spacing:0;line-height:1.35;white-space:nowrap;}
 .fs-v{font-family:var(--font-num);font-weight:700;font-size:14px;color:#456f8e;letter-spacing:-.02em;white-space:nowrap;line-height:1.35;}
 .fs-cell.in .fs-v{color:#3f7a6e;}
 .fs-cell.used .fs-v{color:#b0667a;}
@@ -348,6 +349,9 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 .fs-cell.left .fs-v{color:#2f6b5d;}
 .fs-cell.left.neg{background:#fdf3f3;border-color:#f7dada;}
 .fs-cell.left.neg .fs-v{color:#b4585f;}
+.fd-sum-carry{font-size:11.5px;color:#849cb0;line-height:1.5;word-break:keep-all;}
+.fd-sum-carry b{font-family:var(--font-num);font-weight:700;color:#5b86a8;letter-spacing:-.01em;}
+.fd-sum-carry.neg b{color:#b4585f;}
 .fd-sum-warn{font-size:11.5px;color:#b4585f;line-height:1.5;word-break:keep-all;}
 
 /* 저축·투자 상세 — 목표·카테고리별 남은 금액
@@ -369,6 +373,8 @@ input[type="date"]::-webkit-calendar-picker-indicator{opacity:.45;}
 .fg-rem.zero{color:#6f8ba1;}
 .fg-rem.neg{color:#b4585f;}
 .fg-break{grid-area:break;min-width:0;font-family:var(--font-num);font-size:11.5px;color:#93a9ba;line-height:1.5;white-space:normal;overflow-wrap:anywhere;word-break:keep-all;}
+.fg-break .fg-carry{color:#5b86a8;}
+.fg-break .fg-carry.neg{color:#b4585f;}
 .fg-break .fg-in{color:#3f7a6e;}
 .fg-break .fg-out{color:#b0667a;}
 
@@ -756,7 +762,9 @@ a{color:#6f9dc2;}
   .fg-rem{font-size:14px;}
   .fs-cell{padding:6px 7px;}
   .fs-k{font-size:10.5px;}
+  .fs-k small{font-size:9px;}
   .fs-v{font-size:13px;}
+  .fd-sum-carry{font-size:11px;}
   .money-form .money-type,.money-form .money-cat{width:100%;}
   .cal-cell{min-height:62px;padding:4px 3px;}
   .calx-cell{min-height:68px;padding:4px 4px 3px;}

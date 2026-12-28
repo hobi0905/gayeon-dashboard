@@ -68,15 +68,18 @@ export function financeSavingMonthDetail() {
     .map(({ seq, ...it }) => it);
   const savedSum = saved.reduce((s, i) => s + i.amount, 0);
   const usedSum = used.reduce((s, i) => s + i.amount, 0);
-  return { items, saved, used, savedSum, usedSum, remaining: savedSum - usedSum, groups: savingCategoryGroups(saved, used) };
+  const carried = savingCarryover(prefix);
+  const groups = savingCategoryGroups(saved, used, carried);
+  const carrySum = groups.reduce((s, g) => s + g.opening, 0);
+  const baseSum = groups.reduce((s, g) => s + g.base, 0);
+  const ledgerCarrySum = groups.reduce((s, g) => s + g.carry, 0);
+  const remaining = savedSum - usedSum;
+  const cumulative = carrySum + remaining;
+  return { items, saved, used, savedSum, usedSum, remaining, carrySum, baseSum, ledgerCarrySum, cumulative, groups };
 }
 
-/* 목표·카테고리별 남은 금액 — 그 달 저축·투자와 모은 돈 사용을 같은 목표(카테고리)끼리 묶는다.
-   · 저축 카테고리 '[목표] 이름'과 지출의 fromGoalId가 가리키는 같은 목표가 한 줄(목표 id → 없으면 이름)로 묶인다
-   · 목표가 아닌 저축 카테고리(예: '[주식] …')는 카테고리 이름 그대로 한 줄
-   · 남은 금액 = 그 목표의 저축 합계 − 그 목표에서 꺼내 쓴 합계 (초과 사용이면 음수)
-   · 순서: 저축+사용이 큰 목표부터, 같으면 저축이 큰 순, 그다음 이름순 */
-export function savingCategoryGroups(saved, used) {
+/* 목표 찾기 — 이름·id 어느 쪽으로 와도 같은 목표 id 키('goal:<id>')로 묶는다 */
+function goalIndex() {
   const goals = (state.finance && state.finance.goals) || [];
   const byId = new Map(), byName = new Map();
   goals.forEach(g => {
@@ -84,37 +87,104 @@ export function savingCategoryGroups(saved, used) {
     if (g.id != null && g.id !== '') byId.set(String(g.id), g);
     if (g.name) byName.set(String(g.name), g);
   });
-  const map = new Map();
-  const touch = (key, label, name, date) => {
-    let r = map.get(key);
-    if (!r) { r = { key, label, name, saved: 0, used: 0, first: '', isGoal: false }; map.set(key, r); }
-    if (date && (!r.first || date < r.first)) r.first = date;
-    return r;
-  };
-  (saved || []).forEach(e => {
+  return { goals, byId, byName };
+}
+
+/* 저축·모은 돈 사용 한 건이 어느 목표·카테고리 줄에 속하는지 — 그 달 내역과 기존·이월이 같은 규칙을 쓴다 */
+function savingEntryGroup(e, flow, idx) {
+  if (flow === 'in') {
     const cat = String(e.cat || '기타');
     if (cat.startsWith(GOAL_CAT_PREFIX)) {
       const name = cat.slice(GOAL_CAT_PREFIX.length);
-      const g = byName.get(name);
-      const r = touch(g ? 'goal:' + String(g.id) : 'goalname:' + name, cat, name, e.date);
-      r.saved += Number(e.amount) || 0;
-      r.isGoal = true;
-    } else {
-      const r = touch('cat:' + cat, cat, cat, e.date);
-      r.saved += Number(e.amount) || 0;
+      const g = idx.byName.get(name);
+      return g ? { key: 'goal:' + String(g.id), label: cat, name, isGoal: true }
+        : { key: 'goalname:' + name, label: cat, name, isGoal: true };
+    }
+    return { key: 'cat:' + cat, label: cat, name: cat, isGoal: false };
+  }
+  const gid = String(e.fromGoalId == null ? '' : e.fromGoalId);
+  const g = idx.byId.get(gid);
+  const name = g ? String(g.name || '') : '모은 돈';
+  return { key: g ? 'goal:' + gid : 'goalid:' + gid, label: g ? goalCatOf(name) : name, name, isGoal: !!g };
+}
+
+/* 기존·이월 — 선택한 달(prefix 'YYYY-MM')보다 앞선 달들의 저축·모은 돈 사용 합계에다
+   투자 탭 목표에 직접 적어 둔 '모은 금액'(g.saved, 원장에 없는 시작 금액)을 '기존'으로 더한다.
+   · g.saved는 원장 거래가 아니라 달이 없으므로 여기서 한 번만 얹는다 — 원장의 '[목표]' 저축과 이중 계산되지 않는다
+   · 기존 금액도 목표 id 키('goal:<id>')로 붙어 '[목표] 이름' 저축·fromGoalId 사용과 같은 줄로 묶인다 */
+export function savingCarryover(prefix) {
+  const idx = goalIndex();
+  const map = new Map();
+  const touch = info => {
+    let r = map.get(info.key);
+    if (!r) { r = { key: info.key, label: info.label, name: info.name, isGoal: !!info.isGoal, base: 0, carry: 0, first: '' }; map.set(info.key, r); }
+    if (info.isGoal) r.isGoal = true;
+    return r;
+  };
+  /* 1) 기존 금액 — 투자 탭 재무목표의 직접 입력 '모은 금액' */
+  idx.goals.forEach(g => {
+    if (!g) return;
+    const base = Number(g.saved) || 0;
+    if (!base) return;
+    const name = String(g.name || '');
+    const key = g.id != null && g.id !== '' ? 'goal:' + String(g.id) : 'goalname:' + name;
+    touch({ key, label: goalCatOf(name), name, isGoal: true }).base += base;
+  });
+  /* 2) 지난달들 원장 — 선택한 달보다 앞선 날짜의 저축(+)과 모은 돈 사용(−) */
+  const pm = String(prefix || '');
+  (state.finance.expenses || []).forEach(e => {
+    if (!e) return;
+    const date = String(e.date || '');
+    const ym = date.slice(0, 7);
+    if (!ym || ym >= pm) return;
+    if (isSaving(e)) {
+      const r = touch(savingEntryGroup(e, 'in', idx));
+      r.carry += amtOf(e);
+      if (!r.first || date < r.first) r.first = date;
+    } else if (goalUsed(e)) {
+      const r = touch(savingEntryGroup(e, 'out', idx));
+      r.carry -= amtOf(e);
+      if (!r.first || date < r.first) r.first = date;
     }
   });
+  return [...map.values()].filter(r => r.base !== 0 || r.carry !== 0);
+}
+
+/* 목표·카테고리별 남은 금액 — 그 달 저축·투자와 모은 돈 사용을 같은 목표(카테고리)끼리 묶는다.
+   · 저축 카테고리 '[목표] 이름'과 지출의 fromGoalId가 가리키는 같은 목표가 한 줄(목표 id → 없으면 이름)로 묶인다
+   · 목표가 아닌 저축 카테고리(예: '[주식] …')는 카테고리 이름 그대로 한 줄
+   · 기존(base) = 목표의 직접 입력 '모은 금액', 이월(carry) = 앞선 달들의 원장 저축 − 사용 (carried로 넘어옴)
+   · 남은 금액 = 기존 + 이월 + 그 달 저축 합계 − 그 달 모은 돈 사용 합계 (초과 사용이면 음수)
+   · 순서: 그 달 저축+사용이 큰 목표부터, 같으면 기존·이월이 큰 순, 그다음 저축·이름순 */
+export function savingCategoryGroups(saved, used, carried) {
+  const idx = goalIndex();
+  const map = new Map();
+  const touch = (info, date) => {
+    let r = map.get(info.key);
+    if (!r) { r = { key: info.key, label: info.label, name: info.name, saved: 0, used: 0, base: 0, carry: 0, first: '', isGoal: !!info.isGoal }; map.set(info.key, r); }
+    if (info.isGoal) r.isGoal = true;
+    if (date && (!r.first || date < r.first)) r.first = date;
+    return r;
+  };
+  (carried || []).forEach(c => {
+    if (!c || !c.key) return;
+    const r = touch(c);
+    r.base += Number(c.base) || 0;
+    r.carry += Number(c.carry) || 0;
+    if (c.first && (!r.first || c.first < r.first)) r.first = c.first;
+  });
+  (saved || []).forEach(e => {
+    const r = touch(savingEntryGroup(e, 'in', idx), e.date);
+    r.saved += Number(e.amount) || 0;
+  });
   (used || []).forEach(e => {
-    const gid = String(e.fromGoalId == null ? '' : e.fromGoalId);
-    const g = byId.get(gid);
-    const name = g ? String(g.name || '') : '모은 돈';
-    const r = touch(g ? 'goal:' + gid : 'goalid:' + gid, g ? goalCatOf(name) : name, name, e.date);
+    const r = touch(savingEntryGroup(e, 'out', idx), e.date);
     r.used += Number(e.amount) || 0;
-    r.isGoal = !!g;
   });
   return [...map.values()]
-    .map(r => Object.assign(r, { remaining: r.saved - r.used }))
-    .sort((a, b) => (b.saved + b.used) - (a.saved + a.used) || b.saved - a.saved || a.label.localeCompare(b.label, 'ko'));
+    .filter(r => r.base + r.carry !== 0 || r.saved !== 0 || r.used !== 0)
+    .map(r => Object.assign(r, { opening: r.base + r.carry, remaining: r.base + r.carry + r.saved - r.used }))
+    .sort((a, b) => (b.saved + b.used) - (a.saved + a.used) || Math.abs(b.opening) - Math.abs(a.opening) || b.saved - a.saved || a.label.localeCompare(b.label, 'ko'));
 }
 
 /* 카테고리별 합계 → 비중(%) — 반올림한 퍼센트의 합이 정확히 100이 되도록 최대 나머지 방식 */
@@ -206,9 +276,11 @@ export function renderFinanceDetailModal(kind) {
     if (used.length) notes.push(`모은 돈 사용 ${used.length}건 ₩${won(used.reduce((s, e) => s + amtOf(e), 0))} 별도`);
   }
   if (key === 'income' && !carryShown() && carryoverAmount(y, m)) notes.push('전달 잔액 제외');
-  /* 저축·투자 상세 머리 — 이번 달 저축·투자 / 모은 돈 사용 / 남은 금액 */
-  const remain = isSavingView ? sd.remaining : 0;
-  const remainNeg = remain < 0;
+  /* 저축·투자 상세 머리 — 이번 달 저축·투자 / 모은 돈 사용 / 누적 잔액(기존·이월 포함) */
+  const cum = isSavingView ? sd.cumulative : 0;
+  const cumNeg = cum < 0;
+  const carry = isSavingView ? sd.carrySum : 0;
+  const carryLabel = isSavingView ? (sd.baseSum > 0 && sd.ledgerCarrySum !== 0 ? '기존·이월' : sd.baseSum > 0 ? '기존' : '이월') : '';
   const countNote = isSavingView
     ? [sd.saved.length ? `저축 ${sd.saved.length}건` : '', sd.used.length ? `모은 돈 사용 ${sd.used.length}건` : ''].filter(Boolean).join(' · ')
     : `합계 ${sum < 0 ? '−' : ''}₩${won(Math.abs(sum))}`;
@@ -216,22 +288,27 @@ export function renderFinanceDetailModal(kind) {
       <div class="fd-sum-grid">
         <div class="fs-cell in"><span class="fs-k">저축·투자</span><span class="fs-v">${sd.savedSum > 0 ? `+₩${won(sd.savedSum)}` : '₩0'}</span></div>
         <div class="fs-cell used"><span class="fs-k">모은 돈 사용</span><span class="fs-v">${sd.usedSum > 0 ? `−₩${won(sd.usedSum)}` : '₩0'}</span></div>
-        <div class="fs-cell left${remainNeg ? ' neg' : ''}"><span class="fs-k">남은 금액</span><span class="fs-v">${remainNeg ? '−' : ''}₩${won(Math.abs(remain))}</span></div>
+        <div class="fs-cell left${cumNeg ? ' neg' : ''}"><span class="fs-k">누적 잔액<small>기존·이월 포함</small></span><span class="fs-v">${cumNeg ? '−' : ''}₩${won(Math.abs(cum))}</span></div>
       </div>
-      ${remainNeg ? `<div class="fd-sum-warn">이번 달 모은 돈 사용이 저축·투자보다 ₩${won(-remain)} 많아요</div>` : ''}
+      ${carry !== 0 ? `<div class="fd-sum-carry${carry < 0 ? ' neg' : ''}">${carryLabel} <b>${carry < 0 ? '−' : ''}₩${won(Math.abs(carry))}</b> 포함</div>` : ''}
+      ${cumNeg ? `<div class="fd-sum-warn">기존·이월까지 더해도 누적 잔액이 ₩${won(-cum)} 부족해요</div>` : ''}
     </div>` : '';
   /* 목표·카테고리별 남은 금액 — 요약 바로 아래에 두어 스크롤 없이 iPhone에서도 바로 보이게 */
   const groups = isSavingView ? sd.groups : [];
   const groupColors = chartColorMap(groups.map(g => ({ cat: g.label })));
   const goalsCard = groups.length ? `<div class="sec-card fd-goals">
-      <div class="fd-goals-head"><span class="fg-title">목표·카테고리별 남은 금액</span><span class="fg-sub">저축 − 모은 돈 사용</span></div>
+      <div class="fd-goals-head"><span class="fg-title">목표·카테고리별 남은 금액</span><span class="fg-sub">기존·이월 포함 · 저축 − 모은 돈 사용</span></div>
       <div class="fd-goal-list">${groups.map(g => {
         const neg = g.remaining < 0;
+        const opening = g.base + g.carry;
+        const opNeg = opening < 0;
+        const opLabel = g.base > 0 && g.carry !== 0 ? '기존·이월' : g.base > 0 ? '기존' : '이월';
+        const opHtml = opening !== 0 ? `<span class="fg-carry${opNeg ? ' neg' : ''}">${opLabel} ${opNeg ? '−' : ''}₩${won(Math.abs(opening))}</span> · ` : '';
         return `
         <div class="fd-goal-row${neg ? ' is-neg' : ''}" data-key="${esc(g.key)}">
           <div class="fg-main"><i class="fg-dot" style="background:${groupColors[g.label] || categoryColor(g.label)}"></i><span class="fg-name">${esc(g.label)}</span></div>
           <span class="fg-rem${neg ? ' neg' : g.remaining === 0 ? ' zero' : ''}">${neg ? '−' : ''}₩${won(Math.abs(g.remaining))}</span>
-          <span class="fg-break"><span class="fg-in">저축 +₩${won(g.saved)}</span> · <span class="fg-out">사용 −₩${won(g.used)}</span></span>
+          <span class="fg-break">${opHtml}<span class="fg-in">저축 +₩${won(g.saved)}</span> · <span class="fg-out">사용 −₩${won(g.used)}</span></span>
         </div>`;
       }).join('')}</div>
     </div>` : '';
