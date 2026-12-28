@@ -3,9 +3,9 @@
    Wishlist 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, fmtDateShort, won } from '../lib/helpers.js';
-import { F_CELL, F_OPT } from '../lib/html.js';
-import { state } from '../state/store.js';
+import { $, esc, fmtDateShort, won } from '../lib/helpers.js?v=60';
+import { F_CELL, F_OPT } from '../lib/html.js?v=60';
+import { state } from '../state/store.js?v=60';
 
 /* ───────────── wishlist modal ───────────── */
 export function renderWishModal() {

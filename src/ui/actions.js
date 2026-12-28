@@ -3,25 +3,25 @@
    클릭 액션 위임 · 폼 제출 라우팅
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, $$, clampNum, fmtDateKo, isYM, parseTags, tagText, todayISO, uid, ymAdd } from '../lib/helpers.js';
-import { catOptionHtml } from '../lib/html.js';
-import { LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '../config/constants.js';
-import { ui } from '../state/uiState.js';
-import { LS_KEY, commit, setState, state } from '../state/store.js';
-import { catOptionsFor, expenseCatOptions } from '../domain/categories.js';
-import { amtOf, goalById, goalCatOf, isIncome, isSaving } from '../domain/finance.js';
-import { nextSubDate, subStartLabel } from '../domain/subs.js';
-import { loanMonths } from '../domain/loans.js';
-import { carryShown, setCarryShown } from '../domain/carryover.js';
-import { applyRemote, cloudPull, cloudPush, setSync, started, subscribeRealtime } from '../services/sync.js';
-import { openWeather, wxRefresh } from '../services/weather.js';
-import { applyImgAdjust, clearImgAdjust, saveImgAdjust, setImgAdjust } from '../services/images.js';
-import { askPrompt, closeModal, openModal, renderModal, toast } from './modal.js';
-import { openCatSheet, syncCatPicker } from './categorySheet.js';
-import { renderCalendar, switchTheme, themeCover } from './home.js';
-import { EXAM_TYPES, GOAL_META, ensureStudyDay, studyDayOf } from './study.js';
-import { MOODS } from './memo.js';
-import { openCalendarModal } from './calendarModal.js';
+import { $, $$, clampNum, fmtDateKo, isYM, parseTags, tagText, todayISO, uid, ymAdd } from '../lib/helpers.js?v=60';
+import { catOptionHtml } from '../lib/html.js?v=60';
+import { LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '../config/constants.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { LS_KEY, commit, setState, state } from '../state/store.js?v=60';
+import { catOptionsFor, expenseCatOptions } from '../domain/categories.js?v=60';
+import { amtOf, goalById, goalCatOf, isIncome, isSaving } from '../domain/finance.js?v=60';
+import { nextSubDate, subStartLabel } from '../domain/subs.js?v=60';
+import { loanMonths } from '../domain/loans.js?v=60';
+import { carryShown, setCarryShown } from '../domain/carryover.js?v=60';
+import { applyRemote, cloudPull, cloudPush, setSync, started, subscribeRealtime } from '../services/sync.js?v=60';
+import { openWeather, wxRefresh } from '../services/weather.js?v=60';
+import { applyImgAdjust, clearImgAdjust, saveImgAdjust, setImgAdjust } from '../services/images.js?v=60';
+import { askPrompt, closeModal, openModal, renderModal, toast } from './modal.js?v=60';
+import { openCatSheet, syncCatPicker } from './categorySheet.js?v=60';
+import { renderCalendar, switchTheme, themeCover } from './home.js?v=60';
+import { EXAM_TYPES, GOAL_META, ensureStudyDay, studyDayOf } from './study.js?v=60';
+import { MOODS } from './memo.js?v=60';
+import { openCalendarModal } from './calendarModal.js?v=60';
 
 /* ───────────── forms ───────────── */
 /* form.name 같은 이름 충돌을 피하려고 항상 name 속성으로 직접 찾는다 */

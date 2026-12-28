@@ -3,7 +3,7 @@
    상수 · 테마 프리셋 · 시드 데이터 · 토스형 카테고리 · 대출 상수
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, dateOnly, isYM, uid, ymAdd, ymIndex } from '../lib/helpers.js';
+import { $, dateOnly, isYM, uid, ymAdd, ymIndex } from '../lib/helpers.js?v=60';
 
 /* ───────────── seed ───────────── */
 export const SEED_EVENTS = [

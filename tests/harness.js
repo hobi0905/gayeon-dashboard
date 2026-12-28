@@ -52,7 +52,7 @@ function moduleOrder(entryFile) {
     const code = fs.readFileSync(file, 'utf8');
     for (const spec of importsOf(code)) {
       if (!spec.startsWith('.')) continue;                 /* 외부 패키지(supabase 등)는 브라우저 몫 */
-      visit(path.resolve(path.dirname(file), spec));
+      visit(path.resolve(path.dirname(file), spec.split('?')[0]));   /* ?v= 캐시 버스터는 파일 경로에서 뺀다 */
     }
     order.push(file);
   };

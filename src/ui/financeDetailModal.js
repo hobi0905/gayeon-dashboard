@@ -3,14 +3,14 @@
    가계부 상세 — 카테고리 원형 그래프
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysInMonth, esc, fmtDateShort, pad2, won } from '../lib/helpers.js';
-import { compactWon } from '../lib/html.js';
-import { CATEGORY_PALETTE } from '../config/constants.js';
-import { ui } from '../state/uiState.js';
-import { state } from '../state/store.js';
-import { categoryColor } from '../domain/categories.js';
-import { GOAL_CAT_PREFIX, amtOf, goalCatOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js';
-import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js';
+import { $, daysInMonth, esc, fmtDateShort, pad2, won } from '../lib/helpers.js?v=60';
+import { compactWon } from '../lib/html.js?v=60';
+import { CATEGORY_PALETTE } from '../config/constants.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { state } from '../state/store.js?v=60';
+import { categoryColor } from '../domain/categories.js?v=60';
+import { GOAL_CAT_PREFIX, amtOf, goalCatOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js?v=60';
+import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js?v=60';
 
 /* ───────────── 가계부 요약 카드 → 이번 달 상세 + 원형 그래프 ───────────── */
 export const FIN_DETAIL = {

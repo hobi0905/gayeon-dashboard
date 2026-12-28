@@ -3,12 +3,12 @@
    투자 모달 · 부채현황
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysBetween, esc, fmtDateShort, fmtDot, isYM, todayISO, won } from '../lib/helpers.js';
-import { F_CELL, F_DATE, F_OPT } from '../lib/html.js';
-import { LOAN_RATE } from '../config/constants.js';
-import { state } from '../state/store.js';
-import { amtOf, goalSavedTotal, goalSavingSum, goalUsedEntries, loanTotalPrincipal } from '../domain/finance.js';
-import { loanChargeAt, loanDateIn, loanMonths, loanPayDay, loanRemainingTotal, loanRepayEnd, loanRowsOn, loansOf } from '../domain/loans.js';
+import { $, daysBetween, esc, fmtDateShort, fmtDot, isYM, todayISO, won } from '../lib/helpers.js?v=60';
+import { F_CELL, F_DATE, F_OPT } from '../lib/html.js?v=60';
+import { LOAN_RATE } from '../config/constants.js?v=60';
+import { state } from '../state/store.js?v=60';
+import { amtOf, goalSavedTotal, goalSavingSum, goalUsedEntries, loanTotalPrincipal } from '../domain/finance.js?v=60';
+import { loanChargeAt, loanDateIn, loanMonths, loanPayDay, loanRemainingTotal, loanRepayEnd, loanRowsOn, loansOf } from '../domain/loans.js?v=60';
 
 /* ───────────── 🏦 부채현황 (📈 투자 안 · 주식투자 아래) ───────────── */
 export function loanStatusOf(l, ym) {

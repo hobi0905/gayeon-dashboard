@@ -3,13 +3,13 @@
    가계부 도메인 — 내역 집계 · 요약 · 구매예정
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, isoOf, parseISO, todayISO, won } from '../lib/helpers.js';
-import { ui } from '../state/uiState.js';
-import { state } from '../state/store.js';
-import { subActiveOn, subHitsOn } from './subs.js';
-import { loanMonthTotal, loanRowsOn, loansOf } from './loans.js';
-import { carryShown, carryoverAmount, finCarryOn, monthFlow, monthPrefix } from './carryover.js';
-import { monthCells } from './calendar.js';
+import { $, isoOf, parseISO, todayISO, won } from '../lib/helpers.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { state } from '../state/store.js?v=60';
+import { subActiveOn, subHitsOn } from './subs.js?v=60';
+import { loanMonthTotal, loanRowsOn, loansOf } from './loans.js?v=60';
+import { carryShown, carryoverAmount, finCarryOn, monthFlow, monthPrefix } from './carryover.js?v=60';
+import { monthCells } from './calendar.js?v=60';
 
 export const isIncome = e => !!(e && e.type === 'income');
 export const isSaving = e => !!(e && e.type === 'saving');

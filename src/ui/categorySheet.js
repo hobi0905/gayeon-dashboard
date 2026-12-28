@@ -3,12 +3,12 @@
    카테고리 타일 선택 시트 (토스 가계부 스타일)
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, $$, esc } from '../lib/helpers.js';
-import { catOptionHtml } from '../lib/html.js';
-import { CATEGORY_ICON_CHOICES, CATEGORY_PALETTE, EXPENSE_CATS } from '../config/constants.js';
-import { commit, state } from '../state/store.js';
-import { catOptionsFor, categoryColor, categoryIcon, customCatNames, customCats } from '../domain/categories.js';
-import { toast } from './modal.js';
+import { $, $$, esc } from '../lib/helpers.js?v=60';
+import { catOptionHtml } from '../lib/html.js?v=60';
+import { CATEGORY_ICON_CHOICES, CATEGORY_PALETTE, EXPENSE_CATS } from '../config/constants.js?v=60';
+import { commit, state } from '../state/store.js?v=60';
+import { catOptionsFor, categoryColor, categoryIcon, customCatNames, customCats } from '../domain/categories.js?v=60';
+import { toast } from './modal.js?v=60';
 
 /* ───────────── 카테고리 타일 선택 (토스 가계부 스타일) ─────────────
    실제 값은 품 안의 숨은 select가 들고 있고, 보이는 단추·목록은 그 select를 따라간다. */

@@ -4,7 +4,7 @@
    · 읽기 전용 화면 (저장 데이터·클라우드·시드는 건드리지 않음)
    · 목표 요약 → 1~4단계 타임라인 → 부채 정리 → 매월 실행 수칙
    ══════════════════════════════════════════════════════ */
-import { todayISO } from '../lib/helpers.js';
+import { todayISO } from '../lib/helpers.js?v=60';
 
 /* 2032년 결혼 시점 기준 최종 목표 3가지 */
 export const FG_TARGETS = [

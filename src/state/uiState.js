@@ -6,7 +6,7 @@
 
 /* 화면이 들고 있는 UI 상태 — 액션·홈·모달이 함께 읽고 쓴다.
    (원래 app.js 한 파일의 최상단 let 변수들이었고, 모듈로 나뉘면서 한 곳에 모았다) */
-import { todayISO } from '../lib/helpers.js';
+import { todayISO } from '../lib/helpers.js?v=60';
 
 const firstOfMonth = () => { const d = new Date(); d.setDate(1); return d; };
 

@@ -3,28 +3,28 @@
    앱 진입점 — 부팅 · 초기화 · 테스트 훅(window.__GD)
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { todayISO } from './lib/helpers.js';
-import { CATEGORY_COLORS, CATEGORY_PALETTE, EVENT_CAT_LABEL, EVENT_CATS, EXPENSE_CATS, IMG_ADJUST_KINDS, INCOME_CATS, LEGACY_EXPENSE_CAT, normalizeLoans } from './config/constants.js';
-import { ui } from './state/uiState.js';
-import { initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js';
-import { catOptionsFor, categoryColor, categoryIcon, customCats, expenseCatOptions, savingCatOptions } from './domain/categories.js';
-import { entriesOn, financeStats, goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum, incomeOn, loanTotalPrincipal, plannedOn, savedOn, spentOn } from './domain/finance.js';
-import { nextSubDate, subCycleLabel, subStartDate } from './domain/subs.js';
-import { loanChargeAt, loanDateIn, loanMonthTotal, loanRemaining, loanRemainingTotal, loanRepayEnd, loanRowsOn } from './domain/loans.js';
-import { carryShown, carryoverAmount, carryoverOn, finCarryItem, finCarryOn, monthFlow, setCarryShown } from './domain/carryover.js';
-import { monthAgenda } from './domain/calendar.js';
-import { applyRemote, cloudPull, cloudPush, flushSeedCleanup, rowIdFor, seal, setSync, startSync, started, unseal } from './services/sync.js';
-import { loadWeather, openWeather } from './services/weather.js';
-import { clearImgAdjust, imgAdjustOf, imgAdjustValue, setImgAdjust, setupFileInputs } from './services/images.js';
-import { closeModal } from './ui/modal.js';
-import { openCatSheet } from './ui/categorySheet.js';
-import { ampmOf, bindHeroEditing, clockParts, hour12, renderClock, tickClock } from './ui/home.js';
-import { carryToggleHtml } from './ui/finance.js';
-import { debtSectionHtml, loanPayRange, loanStatusOf } from './ui/invest.js';
-import { chartColorMap, chartParts, donutSvg, financeMonthItems, financeSavingMonthDetail, savingCarryover, savingCategoryGroups } from './ui/financeDetailModal.js';
-import { photoAdjustPanel } from './ui/settings.js';
-import { openCalendarModal, renderCalendarModal } from './ui/calendarModal.js';
-import './ui/actions.js';
+import { todayISO } from './lib/helpers.js?v=60';
+import { CATEGORY_COLORS, CATEGORY_PALETTE, EVENT_CAT_LABEL, EVENT_CATS, EXPENSE_CATS, IMG_ADJUST_KINDS, INCOME_CATS, LEGACY_EXPENSE_CAT, normalizeLoans } from './config/constants.js?v=60';
+import { ui } from './state/uiState.js?v=60';
+import { initState, normalize, normalizeImgAdjust, renderAll, state } from './state/store.js?v=60';
+import { catOptionsFor, categoryColor, categoryIcon, customCats, expenseCatOptions, savingCatOptions } from './domain/categories.js?v=60';
+import { entriesOn, financeStats, goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum, incomeOn, loanTotalPrincipal, plannedOn, savedOn, spentOn } from './domain/finance.js?v=60';
+import { nextSubDate, subCycleLabel, subStartDate } from './domain/subs.js?v=60';
+import { loanChargeAt, loanDateIn, loanMonthTotal, loanRemaining, loanRemainingTotal, loanRepayEnd, loanRowsOn } from './domain/loans.js?v=60';
+import { carryShown, carryoverAmount, carryoverOn, finCarryItem, finCarryOn, monthFlow, setCarryShown } from './domain/carryover.js?v=60';
+import { monthAgenda } from './domain/calendar.js?v=60';
+import { applyRemote, cloudPull, cloudPush, flushSeedCleanup, rowIdFor, seal, setSync, startSync, started, unseal } from './services/sync.js?v=60';
+import { loadWeather, openWeather } from './services/weather.js?v=60';
+import { clearImgAdjust, imgAdjustOf, imgAdjustValue, setImgAdjust, setupFileInputs } from './services/images.js?v=60';
+import { closeModal } from './ui/modal.js?v=60';
+import { openCatSheet } from './ui/categorySheet.js?v=60';
+import { ampmOf, bindHeroEditing, clockParts, hour12, renderClock, tickClock } from './ui/home.js?v=60';
+import { carryToggleHtml } from './ui/finance.js?v=60';
+import { debtSectionHtml, loanPayRange, loanStatusOf } from './ui/invest.js?v=60';
+import { chartColorMap, chartParts, donutSvg, financeMonthItems, financeSavingMonthDetail, savingCarryover, savingCategoryGroups } from './ui/financeDetailModal.js?v=60';
+import { photoAdjustPanel } from './ui/settings.js?v=60';
+import { openCalendarModal, renderCalendarModal } from './ui/calendarModal.js?v=60';
+import './ui/actions.js?v=60';
 
 /* ───────────── boot ───────────── */
 function boot() {

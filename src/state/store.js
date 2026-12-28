@@ -3,12 +3,12 @@
    전역 상태 — normalize · localStorage 저장 · commit
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { clampRange, parseTags } from '../lib/helpers.js';
-import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, mergeStudyDailySeed, normalizeLoans, normalizeStudyDaily, purgeRetiredSeeds, seedState } from '../config/constants.js';
-import { subStartDate } from '../domain/subs.js';
-import { renderSyncBadge, schedulePush } from '../services/sync.js';
-import { renderModal, toast } from '../ui/modal.js';
-import { renderCalendar, renderDday, renderHero, renderHomeGoals } from '../ui/home.js';
+import { clampRange, parseTags } from '../lib/helpers.js?v=60';
+import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, mergeStudyDailySeed, normalizeLoans, normalizeStudyDaily, purgeRetiredSeeds, seedState } from '../config/constants.js?v=60';
+import { subStartDate } from '../domain/subs.js?v=60';
+import { renderSyncBadge, schedulePush } from '../services/sync.js?v=60';
+import { renderModal, toast } from '../ui/modal.js?v=60';
+import { renderCalendar, renderDday, renderHero, renderHomeGoals } from '../ui/home.js?v=60';
 
 /* ───────────── state ───────────── */
 export const LS_KEY = 'gayeon_dashboard_v3';

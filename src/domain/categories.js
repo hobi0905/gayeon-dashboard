@@ -3,9 +3,9 @@
    가계부 카테고리 — 사용자 정의 카테고리 · 아이콘 · 색
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $ } from '../lib/helpers.js';
-import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_PALETTE, EXPENSE_CATS, INCOME_CATS, SAVING_FALLBACK_CATS } from '../config/constants.js';
-import { state } from '../state/store.js';
+import { $ } from '../lib/helpers.js?v=60';
+import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_PALETTE, EXPENSE_CATS, INCOME_CATS, SAVING_FALLBACK_CATS } from '../config/constants.js?v=60';
+import { state } from '../state/store.js?v=60';
 
 /* 문자열 → 팔레트 자리 (옛/알 수 없는 카테고리도 매번 같은 색) */
 export function catHashOf(str) {

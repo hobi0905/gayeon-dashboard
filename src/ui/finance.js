@@ -3,17 +3,17 @@
    가계부 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, fmtDateKo, todayISO, won } from '../lib/helpers.js';
-import { F_CELL, F_OPT } from '../lib/html.js';
-import { themeOf } from '../config/constants.js';
-import { ui } from '../state/uiState.js';
-import { state } from '../state/store.js';
-import { categoryColor, categoryIcon, expenseCatOptions } from '../domain/categories.js';
-import { amtOf, entriesOn, financeCalendar, financeStats, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
-import { subCycleLabel, subStartLabel } from '../domain/subs.js';
-import { carryoverOn, finCarryOn } from '../domain/carryover.js';
-import { catPickerHtml } from './categorySheet.js';
-import { chartParts, financeMonthItems } from './financeDetailModal.js';
+import { $, esc, fmtDateKo, todayISO, won } from '../lib/helpers.js?v=60';
+import { F_CELL, F_OPT } from '../lib/html.js?v=60';
+import { themeOf } from '../config/constants.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { state } from '../state/store.js?v=60';
+import { categoryColor, categoryIcon, expenseCatOptions } from '../domain/categories.js?v=60';
+import { amtOf, entriesOn, financeCalendar, financeStats, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=60';
+import { subCycleLabel, subStartLabel } from '../domain/subs.js?v=60';
+import { carryoverOn, finCarryOn } from '../domain/carryover.js?v=60';
+import { catPickerHtml } from './categorySheet.js?v=60';
+import { chartParts, financeMonthItems } from './financeDetailModal.js?v=60';
 
 export function moneyFormHtml(dateStr) {
   /* 모은 돈 사용 — 재무목표가 있을 때만, 종류가 '지출'일 때만 보인다(수입·저축으로 바뀌면 숨김) */

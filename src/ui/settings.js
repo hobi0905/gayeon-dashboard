@@ -3,13 +3,13 @@
    꾸미기 설정 모달 · 사진 조정 패널
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc } from '../lib/helpers.js';
-import { F_CELL, presetRow } from '../lib/html.js';
-import { CAT_PRESETS, COVER_PRESETS, DEFAULT_AVATAR, IMG_ADJUST_KINDS, THEMES, themeOf } from '../config/constants.js';
-import { state } from '../state/store.js';
-import { syncDetailText } from '../services/sync.js';
-import { imgAdjustOf, imgAdjustSrc, imgAdjustStyle, imgAdjustValue } from '../services/images.js';
-import { themeCover } from './home.js';
+import { $, esc } from '../lib/helpers.js?v=60';
+import { F_CELL, presetRow } from '../lib/html.js?v=60';
+import { CAT_PRESETS, COVER_PRESETS, DEFAULT_AVATAR, IMG_ADJUST_KINDS, THEMES, themeOf } from '../config/constants.js?v=60';
+import { state } from '../state/store.js?v=60';
+import { syncDetailText } from '../services/sync.js?v=60';
+import { imgAdjustOf, imgAdjustSrc, imgAdjustStyle, imgAdjustValue } from '../services/images.js?v=60';
+import { themeCover } from './home.js?v=60';
 
 export function photoAdjustPanel(kind) {
   const meta = IMG_ADJUST_KINDS[kind];

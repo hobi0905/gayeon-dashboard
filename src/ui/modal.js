@@ -3,22 +3,22 @@
    모달 프레임워크 · prompt 카드 · toast
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, fmtDateKo } from '../lib/helpers.js';
-import { syncDateShells } from '../lib/html.js';
-import { ui } from '../state/uiState.js';
-import { expenseCatOptions } from '../domain/categories.js';
-import { catPickerHtml } from './categorySheet.js';
-import { renderStudyModal } from './study.js';
-import { renderFinanceModal } from './finance.js';
-import { renderInvestModal } from './invest.js';
-import { FIN_DETAIL, renderFinanceDetailModal } from './financeDetailModal.js';
-import { renderWishModal } from './wishlist.js';
-import { renderMemoModal } from './memo.js';
-import { renderDayModal } from './dayModal.js';
-import { renderSettingsModal } from './settings.js';
-import { renderCalendarModal } from './calendarModal.js';
-import { renderWeatherModal } from './weatherModal.js';
-import { renderFinalGoalModal } from './finalGoal.js';
+import { $, esc, fmtDateKo } from '../lib/helpers.js?v=60';
+import { syncDateShells } from '../lib/html.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { expenseCatOptions } from '../domain/categories.js?v=60';
+import { catPickerHtml } from './categorySheet.js?v=60';
+import { renderStudyModal } from './study.js?v=60';
+import { renderFinanceModal } from './finance.js?v=60';
+import { renderInvestModal } from './invest.js?v=60';
+import { FIN_DETAIL, renderFinanceDetailModal } from './financeDetailModal.js?v=60';
+import { renderWishModal } from './wishlist.js?v=60';
+import { renderMemoModal } from './memo.js?v=60';
+import { renderDayModal } from './dayModal.js?v=60';
+import { renderSettingsModal } from './settings.js?v=60';
+import { renderCalendarModal } from './calendarModal.js?v=60';
+import { renderWeatherModal } from './weatherModal.js?v=60';
+import { renderFinalGoalModal } from './finalGoal.js?v=60';
 
 /* ───────────── modal framework ───────────── */
 export const MODALS = {

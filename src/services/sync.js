@@ -3,9 +3,9 @@
    Supabase + AES-GCM 암호화 동기화
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $ } from '../lib/helpers.js';
-import { purgeRetiredSeeds } from '../config/constants.js';
-import { LS_KEY, commit, normalize, pendingSeedCleanup, renderAll, setState, state } from '../state/store.js';
+import { $ } from '../lib/helpers.js?v=60';
+import { purgeRetiredSeeds } from '../config/constants.js?v=60';
+import { LS_KEY, commit, normalize, pendingSeedCleanup, renderAll, setState, state } from '../state/store.js?v=60';
 
 /* ───────────── sync (Supabase + AES-GCM) ───────────── */
 export const SB_URL = 'https://dwsvrpxppmicykxuhkhg.supabase.co';

@@ -3,15 +3,15 @@
    큰 상세 캘린더 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, WEEK_KO, esc, fmtDateKo, isoOf, parseISO, todayISO, won } from '../lib/helpers.js';
-import { ui } from '../state/uiState.js';
-import { goalUsedOn, incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js';
-import { carryoverOn } from '../domain/carryover.js';
-import { chipList, dayBrief, monthAgenda, monthCells } from '../domain/calendar.js';
-import { ddayLabel, upcomingExams } from '../domain/dday.js';
-import { openModal } from './modal.js';
-import { CATS, CAT_LABEL } from './dayModal.js';
-import { EVENT_CAT_DEFAULT } from '../config/constants.js';
+import { $, WEEK_KO, esc, fmtDateKo, isoOf, parseISO, todayISO, won } from '../lib/helpers.js?v=60';
+import { ui } from '../state/uiState.js?v=60';
+import { goalUsedOn, incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=60';
+import { carryoverOn } from '../domain/carryover.js?v=60';
+import { chipList, dayBrief, monthAgenda, monthCells } from '../domain/calendar.js?v=60';
+import { ddayLabel, upcomingExams } from '../domain/dday.js?v=60';
+import { openModal } from './modal.js?v=60';
+import { CATS, CAT_LABEL } from './dayModal.js?v=60';
+import { EVENT_CAT_DEFAULT } from '../config/constants.js?v=60';
 
 /* 분류 필터 — ui.calxCats가 비어 있으면 모든 분류를 보여 준다 */
 const catOn = cat => ui.calxCats.length === 0 || ui.calxCats.includes(cat || EVENT_CAT_DEFAULT);

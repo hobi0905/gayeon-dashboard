@@ -88,7 +88,7 @@ function namedImports(code) {
     const code = fs.readFileSync(f, 'utf8');
     for (const { names, spec } of namedImports(code)) {
       if (!spec.startsWith('.')) { missingTarget.push(`${rel(f)} → ${spec} (외부 패키지는 쓰지 않음)`); continue; }
-      const target = path.resolve(path.dirname(f), spec);
+      const target = path.resolve(path.dirname(f), spec.split('?')[0]);   /* ?v= 캐시 버스터 제거 후 파일 확인 */
       if (!fs.existsSync(target)) { missingTarget.push(`${rel(f)} → ${spec}`); continue; }
       const exported = exportNames(fs.readFileSync(target, 'utf8'));
       for (const n of names) if (!exported.has(n)) missingExport.push(`${rel(f)}: ${n} ← ${rel(target)}`);
@@ -96,6 +96,21 @@ function namedImports(code) {
   }
   ok(missingTarget.length === 0, '모든 import 경로가 실제 파일', missingTarget.slice(0, 4).join(' | '));
   ok(missingExport.length === 0, '모든 import 이름을 상대 모듈이 export 함', missingExport.slice(0, 6).join(' | '));
+
+  /* 캐시 버스터 — index.html 진입점 버전과 모든 상대 import 의 ?v= 가 같아야 모듈이 한 인스턴스로 새로 받아진다 */
+  const htmlSrc = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const entryV = (/src\/main\.js\?v=(\d+)/.exec(htmlSrc) || [])[1];
+  const badVer = [];
+  let relImports = 0;
+  for (const f of files) {
+    for (const spec of importsOf(fs.readFileSync(f, 'utf8'))) {
+      if (!spec.startsWith('.')) continue;
+      relImports++;
+      const m = /\?v=(\d+)$/.exec(spec);
+      if (!m || m[1] !== entryV) badVer.push(`${rel(f)} → ${spec}`);
+    }
+  }
+  ok(!!entryV && relImports > 0 && badVer.length === 0, '상대 import 모두 진입점과 같은 ?v= 캐시 버스터를 가짐', `${relImports}건 · ${badVer.slice(0, 4).join(' | ')}`);
 
   /* 모듈 사이에 같은 이름의 최상단 선언이 없어야 한다 (합쳐서 실행하는 테스트·유지보수 안전) */
   const seen = new Map();

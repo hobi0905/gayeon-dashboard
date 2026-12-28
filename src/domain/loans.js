@@ -3,9 +3,9 @@
    햇살론유스 대출 상환 계산
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysInMonth, isYM, pad2, won, ymAdd, ymIndex } from '../lib/helpers.js';
-import { LOAN_CAT, LOAN_PAY_DAY, LOAN_RATE } from '../config/constants.js';
-import { state } from '../state/store.js';
+import { $, daysInMonth, isYM, pad2, won, ymAdd, ymIndex } from '../lib/helpers.js?v=60';
+import { LOAN_CAT, LOAN_PAY_DAY, LOAN_RATE } from '../config/constants.js?v=60';
+import { state } from '../state/store.js?v=60';
 
 /* ───────────── 🏦 대출 납부 계산 ───────────── */
 export function loansOf() {
