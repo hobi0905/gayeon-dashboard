@@ -9,7 +9,7 @@ import { CATEGORY_PALETTE } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
 import { state } from '../state/store.js';
 import { categoryColor } from '../domain/categories.js';
-import { amtOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js';
+import { GOAL_CAT_PREFIX, amtOf, goalCatOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js';
 import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js';
 
 /* ───────────── 가계부 요약 카드 → 이번 달 상세 + 원형 그래프 ───────────── */
@@ -60,7 +60,7 @@ export function financeSavingMonthDetail() {
     .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'in' }));
   const used = list
     .filter(e => e && String(e.date || '').startsWith(prefix) && goalUsed(e))
-    .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'out', goalName: goalUsedName(e) }));
+    .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'out', goalName: goalUsedName(e), fromGoalId: String(e.fromGoalId || '') }));
   const items = saved.concat(used)
     .map((it, seq) => Object.assign(it, { seq }))
     .sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))
@@ -68,7 +68,53 @@ export function financeSavingMonthDetail() {
     .map(({ seq, ...it }) => it);
   const savedSum = saved.reduce((s, i) => s + i.amount, 0);
   const usedSum = used.reduce((s, i) => s + i.amount, 0);
-  return { items, saved, used, savedSum, usedSum, remaining: savedSum - usedSum };
+  return { items, saved, used, savedSum, usedSum, remaining: savedSum - usedSum, groups: savingCategoryGroups(saved, used) };
+}
+
+/* 목표·카테고리별 남은 금액 — 그 달 저축·투자와 모은 돈 사용을 같은 목표(카테고리)끼리 묶는다.
+   · 저축 카테고리 '[목표] 이름'과 지출의 fromGoalId가 가리키는 같은 목표가 한 줄(목표 id → 없으면 이름)로 묶인다
+   · 목표가 아닌 저축 카테고리(예: '[주식] …')는 카테고리 이름 그대로 한 줄
+   · 남은 금액 = 그 목표의 저축 합계 − 그 목표에서 꺼내 쓴 합계 (초과 사용이면 음수)
+   · 순서: 저축+사용이 큰 목표부터, 같으면 저축이 큰 순, 그다음 이름순 */
+export function savingCategoryGroups(saved, used) {
+  const goals = (state.finance && state.finance.goals) || [];
+  const byId = new Map(), byName = new Map();
+  goals.forEach(g => {
+    if (!g) return;
+    if (g.id != null && g.id !== '') byId.set(String(g.id), g);
+    if (g.name) byName.set(String(g.name), g);
+  });
+  const map = new Map();
+  const touch = (key, label, name, date) => {
+    let r = map.get(key);
+    if (!r) { r = { key, label, name, saved: 0, used: 0, first: '', isGoal: false }; map.set(key, r); }
+    if (date && (!r.first || date < r.first)) r.first = date;
+    return r;
+  };
+  (saved || []).forEach(e => {
+    const cat = String(e.cat || '기타');
+    if (cat.startsWith(GOAL_CAT_PREFIX)) {
+      const name = cat.slice(GOAL_CAT_PREFIX.length);
+      const g = byName.get(name);
+      const r = touch(g ? 'goal:' + String(g.id) : 'goalname:' + name, cat, name, e.date);
+      r.saved += Number(e.amount) || 0;
+      r.isGoal = true;
+    } else {
+      const r = touch('cat:' + cat, cat, cat, e.date);
+      r.saved += Number(e.amount) || 0;
+    }
+  });
+  (used || []).forEach(e => {
+    const gid = String(e.fromGoalId == null ? '' : e.fromGoalId);
+    const g = byId.get(gid);
+    const name = g ? String(g.name || '') : '모은 돈';
+    const r = touch(g ? 'goal:' + gid : 'goalid:' + gid, g ? goalCatOf(name) : name, name, e.date);
+    r.used += Number(e.amount) || 0;
+    r.isGoal = !!g;
+  });
+  return [...map.values()]
+    .map(r => Object.assign(r, { remaining: r.saved - r.used }))
+    .sort((a, b) => (b.saved + b.used) - (a.saved + a.used) || b.saved - a.saved || a.label.localeCompare(b.label, 'ko'));
 }
 
 /* 카테고리별 합계 → 비중(%) — 반올림한 퍼센트의 합이 정확히 100이 되도록 최대 나머지 방식 */
@@ -174,6 +220,21 @@ export function renderFinanceDetailModal(kind) {
       </div>
       ${remainNeg ? `<div class="fd-sum-warn">이번 달 모은 돈 사용이 저축·투자보다 ₩${won(-remain)} 많아요</div>` : ''}
     </div>` : '';
+  /* 목표·카테고리별 남은 금액 — 요약 바로 아래에 두어 스크롤 없이 iPhone에서도 바로 보이게 */
+  const groups = isSavingView ? sd.groups : [];
+  const groupColors = chartColorMap(groups.map(g => ({ cat: g.label })));
+  const goalsCard = groups.length ? `<div class="sec-card fd-goals">
+      <div class="fd-goals-head"><span class="fg-title">목표·카테고리별 남은 금액</span><span class="fg-sub">저축 − 모은 돈 사용</span></div>
+      <div class="fd-goal-list">${groups.map(g => {
+        const neg = g.remaining < 0;
+        return `
+        <div class="fd-goal-row${neg ? ' is-neg' : ''}" data-key="${esc(g.key)}">
+          <div class="fg-main"><i class="fg-dot" style="background:${groupColors[g.label] || categoryColor(g.label)}"></i><span class="fg-name">${esc(g.label)}</span></div>
+          <span class="fg-rem${neg ? ' neg' : g.remaining === 0 ? ' zero' : ''}">${neg ? '−' : ''}₩${won(Math.abs(g.remaining))}</span>
+          <span class="fg-break"><span class="fg-in">저축 +₩${won(g.saved)}</span> · <span class="fg-out">사용 −₩${won(g.used)}</span></span>
+        </div>`;
+      }).join('')}</div>
+    </div>` : '';
   const rowsHtml = items.length
     ? `<div class="fd-list">${items.map(i => {
       const neg = i.carry && Number(i.amount) < 0;
@@ -201,6 +262,7 @@ export function renderFinanceDetailModal(kind) {
         <span class="sec-note">${countNote}</span>
       </div>
       ${savingSummary}
+      ${goalsCard}
       <div class="sec-card chart-card">${chart}</div>
     </section>
     <section class="sec">

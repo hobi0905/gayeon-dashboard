@@ -452,6 +452,17 @@ body[data-theme="xmas"] .fs-cell.left .fs-v{color:#2f5040;}
 body[data-theme="xmas"] .fs-cell.left.neg{background:#fbf0ee;border-color:#f1d9d3;}
 body[data-theme="xmas"] .fs-cell.left.neg .fs-v{color:#a9373f;}
 body[data-theme="xmas"] .fd-sum-warn{color:#a9373f;}
+body[data-theme="xmas"] .fd-goals{background:linear-gradient(160deg,#fffcf5,#fffdf8);}
+body[data-theme="xmas"] .fd-goal-row{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .fg-title{color:#a97f3e;}
+body[data-theme="xmas"] .fg-sub{color:#b09d86;}
+body[data-theme="xmas"] .fg-name{color:#4a4137;}
+body[data-theme="xmas"] .fg-rem{color:#2f5040;}
+body[data-theme="xmas"] .fg-rem.zero{color:#8a7458;}
+body[data-theme="xmas"] .fg-rem.neg{color:#a9373f;}
+body[data-theme="xmas"] .fg-break{color:#b09d86;}
+body[data-theme="xmas"] .fg-break .fg-in{color:#2f6b48;}
+body[data-theme="xmas"] .fg-break .fg-out{color:#a9373f;}
 
 
 /* ── 📅 STUDY 캘린더 · 일별 목표 — 크리스마스 테마 ── */
