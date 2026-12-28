@@ -21,7 +21,7 @@ import { openCatSheet } from './ui/categorySheet.js';
 import { ampmOf, bindHeroEditing, clockParts, hour12, renderClock, tickClock } from './ui/home.js';
 import { carryToggleHtml } from './ui/finance.js';
 import { debtSectionHtml, loanPayRange, loanStatusOf } from './ui/invest.js';
-import { chartColorMap, chartParts, donutSvg, financeMonthItems } from './ui/financeDetailModal.js';
+import { chartColorMap, chartParts, donutSvg, financeMonthItems, financeSavingMonthDetail } from './ui/financeDetailModal.js';
 import { photoAdjustPanel } from './ui/settings.js';
 import { openCalendarModal, renderCalendarModal } from './ui/calendarModal.js';
 import './ui/actions.js';
@@ -74,7 +74,7 @@ window.__GD = {
   get state() { return state; },
   seal, unseal, rowIdFor, cloudPush, cloudPull, applyRemote, startSync,
   plannedOn, subCycleLabel, normalize, financeStats, spentOn, incomeOn, entriesOn,
-  financeMonthItems, chartParts, donutSvg,
+  financeMonthItems, financeSavingMonthDetail, chartParts, donutSvg,
   goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalSavingSum, goalUsed, goalUsedEntries, goalUsedName, goalUsedOn, goalUsedSum,
   nextSubDate, subStartDate, savingCatOptions, catOptionsFor, savedOn, carryoverAmount, carryoverOn,
   carryShown, setCarryShown, finCarryOn, finCarryItem, carryToggleHtml,

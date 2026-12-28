@@ -9,7 +9,7 @@ import { CATEGORY_PALETTE } from '../config/constants.js';
 import { ui } from '../state/uiState.js';
 import { state } from '../state/store.js';
 import { categoryColor } from '../domain/categories.js';
-import { amtOf, goalUsed, isIncome, isSaving, plannedOn } from '../domain/finance.js';
+import { amtOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js';
 import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js';
 
 /* ───────────── 가계부 요약 카드 → 이번 달 상세 + 원형 그래프 ───────────── */
@@ -45,6 +45,30 @@ export function financeMonthItems(kind) {
   const carry = finCarryItem(y, m);
   if (carry) rows.push(carry);
   return rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id || '').localeCompare(String(b.id || '')));
+}
+
+/* 그 달 '저축·투자' 상세 — 들어온 돈(저축·투자)과 그 달에 꺼내 쓴 '모은 돈 사용'을 한 목록으로 합친다.
+   · flow 'in'  = 저축·투자 (↗) / flow 'out' = 모은 돈 사용 (들어온 저축에서 꺼내 쓴 지출, −)
+   · 날짜 오름차순 — 같은 날이면 저축을 먼저, 그다음은 원래 저장 순서 그대로(안정 정렬)
+   · 남은 금액 = 그 달 저축·투자 합계 − 그 달 모은 돈 사용 합계 (초과 사용이면 음수) */
+export function financeSavingMonthDetail() {
+  const y = ui.finMonth.getFullYear(), m = ui.finMonth.getMonth() + 1;
+  const prefix = monthPrefix(y, m);
+  const list = state.finance.expenses || [];
+  const saved = list
+    .filter(e => e && String(e.date || '').startsWith(prefix) && isSaving(e))
+    .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'in' }));
+  const used = list
+    .filter(e => e && String(e.date || '').startsWith(prefix) && goalUsed(e))
+    .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'out', goalName: goalUsedName(e) }));
+  const items = saved.concat(used)
+    .map((it, seq) => Object.assign(it, { seq }))
+    .sort((a, b) => String(a.date || '').localeCompare(String(b.date || ''))
+      || (a.flow === b.flow ? a.seq - b.seq : a.flow === 'in' ? -1 : 1))
+    .map(({ seq, ...it }) => it);
+  const savedSum = saved.reduce((s, i) => s + i.amount, 0);
+  const usedSum = used.reduce((s, i) => s + i.amount, 0);
+  return { items, saved, used, savedSum, usedSum, remaining: savedSum - usedSum };
 }
 
 /* 카테고리별 합계 → 비중(%) — 반올림한 퍼센트의 합이 정확히 100이 되도록 최대 나머지 방식 */
@@ -115,11 +139,14 @@ export function renderFinanceDetailModal(kind) {
   const key = FIN_DETAIL[kind] ? kind : 'spend';
   const meta = FIN_DETAIL[key];
   const y = ui.finMonth.getFullYear(), m = ui.finMonth.getMonth() + 1;
-  const items = financeMonthItems(key);
-  const { total, rows } = chartParts(items);
+  /* 저축·투자 상세는 그 달 '모은 돈 사용'까지 함께 보여준다 — 도넛·비율은 저축·투자만 */
+  const isSavingView = key === 'saving';
+  const sd = isSavingView ? financeSavingMonthDetail() : null;
+  const items = isSavingView ? sd.items : financeMonthItems(key);
+  const { total, rows } = chartParts(isSavingView ? sd.saved : items);
   const colorMap = chartColorMap(rows);
   /* 합계는 이월(마이너스 포함)·예정까지 그대로 더한 값 — 도넛은 양수 카테고리만 */
-  const sum = items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
+  const sum = isSavingView ? sd.savedSum : items.reduce((s, i) => s + (Number(i.amount) || 0), 0);
   const chart = rows.length
     ? `<div class="chart-wrap">${donutSvg(rows, total, colorMap)}<div class="chart-side">${chartLegendHtml(rows, colorMap)}</div></div>`
     : `<div class="chart-empty">${m}월 ${meta.short} 내역이 없어서 보여줄 비율이 없어요 🩵</div>`;
@@ -133,31 +160,51 @@ export function renderFinanceDetailModal(kind) {
     if (used.length) notes.push(`모은 돈 사용 ${used.length}건 ₩${won(used.reduce((s, e) => s + amtOf(e), 0))} 별도`);
   }
   if (key === 'income' && !carryShown() && carryoverAmount(y, m)) notes.push('전달 잔액 제외');
+  /* 저축·투자 상세 머리 — 이번 달 저축·투자 / 모은 돈 사용 / 남은 금액 */
+  const remain = isSavingView ? sd.remaining : 0;
+  const remainNeg = remain < 0;
+  const countNote = isSavingView
+    ? [sd.saved.length ? `저축 ${sd.saved.length}건` : '', sd.used.length ? `모은 돈 사용 ${sd.used.length}건` : ''].filter(Boolean).join(' · ')
+    : `합계 ${sum < 0 ? '−' : ''}₩${won(Math.abs(sum))}`;
+  const savingSummary = isSavingView ? `<div class="sec-card fd-sum">
+      <div class="fd-sum-grid">
+        <div class="fs-cell in"><span class="fs-k">저축·투자</span><span class="fs-v">${sd.savedSum > 0 ? `+₩${won(sd.savedSum)}` : '₩0'}</span></div>
+        <div class="fs-cell used"><span class="fs-k">모은 돈 사용</span><span class="fs-v">${sd.usedSum > 0 ? `−₩${won(sd.usedSum)}` : '₩0'}</span></div>
+        <div class="fs-cell left${remainNeg ? ' neg' : ''}"><span class="fs-k">남은 금액</span><span class="fs-v">${remainNeg ? '−' : ''}₩${won(Math.abs(remain))}</span></div>
+      </div>
+      ${remainNeg ? `<div class="fd-sum-warn">이번 달 모은 돈 사용이 저축·투자보다 ₩${won(-remain)} 많아요</div>` : ''}
+    </div>` : '';
   const rowsHtml = items.length
     ? `<div class="fd-list">${items.map(i => {
       const neg = i.carry && Number(i.amount) < 0;
-      const sign = i.carry ? (neg ? '−' : '＋') : meta.sign;
+      const used = i.flow === 'out';
+      const sign = i.carry ? (neg ? '−' : '＋') : used ? '−' : meta.sign;
+      const pill = used ? 'used' : meta.pill;
+      const catHtml = used
+        ? `<span class="fd-cat used">💸 모은 돈 사용 · ${esc(i.goalName)}</span>`
+        : `<span class="fd-cat">${esc(i.cat || '기타')}</span>`;
       return `
-      <div class="fd-row">
+      <div class="fd-row${used ? ' is-used' : ''}">
         <span class="fd-date">${fmtDateShort(i.date)}</span>
         <span class="fd-title">${esc(i.title)}${i.memo ? `<span class="cat-memo">💳 ${esc(i.memo)}</span>` : ''}</span>
-        <span class="fd-cat">${esc(i.cat || '기타')}</span>
-        ${i.planned ? `<span class="fd-flag${i.loan ? ' auto' : ''}">${i.loan ? '대출' : '예정'}</span>` : ''}
-        <span class="fd-amt ${meta.pill}">${sign}₩${won(Math.abs(Number(i.amount) || 0))}</span>
+        <span class="fd-amt ${pill}">${sign}₩${won(Math.abs(Number(i.amount) || 0))}</span>
+        <span class="fd-meta">${catHtml}${i.planned ? `<span class="fd-flag${i.loan ? ' auto' : ''}">${i.loan ? '대출' : '예정'}</span>` : ''}</span>
       </div>`;
     }).join('')}</div>`
     : `<div class="empty">${m}월 ${meta.short} 내역이 아직 없어요</div>`;
+  const listNote = notes.length ? notes.join(' · ') : (isSavingView ? '날짜순 · 수정·삭제는 가계부 캘린더에서' : '수정·삭제는 가계부 캘린더에서');
   return `
     <section class="sec">
       <div class="sec-head">
         <h3><span class="em">${meta.em}</span>${y}년 ${m}월 ${meta.short}</h3>
         <span class="sec-count">${items.length}건</span>
-        <span class="sec-note">합계 ${sum < 0 ? '−' : ''}₩${won(Math.abs(sum))}</span>
+        <span class="sec-note">${countNote}</span>
       </div>
+      ${savingSummary}
       <div class="sec-card chart-card">${chart}</div>
     </section>
     <section class="sec">
-      <div class="sec-head"><h3><span class="em">🧾</span>상세 내역</h3><span class="sec-count">${items.length}</span><span class="sec-note">${notes.length ? notes.join(' · ') : '수정·삭제는 가계부 캘린더에서'}</span></div>
+      <div class="sec-head"><h3><span class="em">🧾</span>상세 내역</h3><span class="sec-count">${items.length}</span><span class="sec-note">${listNote}</span></div>
       ${rowsHtml}
     </section>`;
 }

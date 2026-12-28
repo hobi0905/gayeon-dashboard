@@ -438,7 +438,20 @@ body[data-theme="xmas"] .fd-amt{color:#a97f3e;}
 body[data-theme="xmas"] .fd-amt.income{color:#2f6b48;}
 body[data-theme="xmas"] .fd-amt.plan{color:#a97f3e;}
 body[data-theme="xmas"] .fd-amt.saving{color:#3f6b55;}
+body[data-theme="xmas"] .fd-amt.used{color:#a9373f;}
+body[data-theme="xmas"] .fd-cat.used{background:#f9ece8;color:#a9373f;}
 body[data-theme="xmas"] .fd-flag{background:#f7eedf;color:#a97f3e;}
+body[data-theme="xmas"] .fd-sum{background:linear-gradient(160deg,#fffcf5,#fffdf8);}
+body[data-theme="xmas"] .fs-cell{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .fs-k{color:#b09d86;}
+body[data-theme="xmas"] .fs-v{color:#4a4137;}
+body[data-theme="xmas"] .fs-cell.in .fs-v{color:#2f6b48;}
+body[data-theme="xmas"] .fs-cell.used .fs-v{color:#a9373f;}
+body[data-theme="xmas"] .fs-cell.left{background:#f4f8ef;border-color:#dde8d3;}
+body[data-theme="xmas"] .fs-cell.left .fs-v{color:#2f5040;}
+body[data-theme="xmas"] .fs-cell.left.neg{background:#fbf0ee;border-color:#f1d9d3;}
+body[data-theme="xmas"] .fs-cell.left.neg .fs-v{color:#a9373f;}
+body[data-theme="xmas"] .fd-sum-warn{color:#a9373f;}
 
 
 /* ── 📅 STUDY 캘린더 · 일별 목표 — 크리스마스 테마 ── */
