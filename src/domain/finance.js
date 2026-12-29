@@ -3,13 +3,13 @@
    가계부 도메인 — 내역 집계 · 요약 · 구매예정
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, isoOf, parseISO, todayISO, won } from '../lib/helpers.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { subActiveOn, subHitsOn } from './subs.js?v=60';
-import { loanMonthTotal, loanRowsOn, loansOf } from './loans.js?v=60';
-import { carryShown, carryoverAmount, finCarryOn, monthFlow, monthPrefix } from './carryover.js?v=60';
-import { monthCells } from './calendar.js?v=60';
+import { $, isoOf, parseISO, todayISO, won } from '../lib/helpers.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { subActiveOn, subHitsOn } from './subs.js?v=61';
+import { loanMonthTotal, loanRowsOn, loansOf } from './loans.js?v=61';
+import { carryShown, carryoverAmount, finCarryOn, monthFlow, monthPrefix } from './carryover.js?v=61';
+import { monthCells } from './calendar.js?v=61';
 
 export const isIncome = e => !!(e && e.type === 'income');
 export const isSaving = e => !!(e && e.type === 'saving');
@@ -72,6 +72,12 @@ export function goalUsedEntries(goal) {
 export function goalUsedSum(goal) {
   return goalUsedEntries(goal).reduce((s, e) => s + amtOf(e), 0);
 }
+/* ───────────── 재무목표 종료(보관) ─────────────
+   · archivedAt('YYYY-MM-DD')만 적으면 끝난 목표 — 삭제가 아니라 보관이라 past 기록(g.saved·[목표] 저축·fromGoalId 사용)은 그대로 남는다
+   · 잔액이 0원이 돼도 자동으로 종료하지 않는다 (사용자가 직접 종료할 때만)
+   · 종료한 달(YYYY-MM)까지는 저축·투자 상세에 보이고, 그 다음 달(prefix > 종료월)부터 숨긴다 */
+export const goalArchivedYm = g => (g && g.archivedAt ? String(g.archivedAt).slice(0, 7) : '');
+export const goalHiddenAt = (g, prefix) => { const ym = goalArchivedYm(g); return !!ym && String(prefix || '') > ym; };
 /* 지출 내역 하나가 '모은 돈 사용'인지 — 목표가 나중에 지워져도 표시는 그대로 살린다
    (그 돈은 저축 때 이미 잔액에서 빠졌으니 다시 지출로 빼면 두 번 빠진다) */
 export function goalUsed(e) {

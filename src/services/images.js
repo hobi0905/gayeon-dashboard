@@ -3,12 +3,12 @@
    이미지 업로드/리사이즈 · 사진 크기·위치(imgAdjust) 적용
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, clampRange } from '../lib/helpers.js?v=60';
-import { DEFAULT_AVATAR, IMG_ADJUST_KINDS, THEMES, themeOf } from '../config/constants.js?v=60';
-import { LS_KEY, commit, normalize, setState, state } from '../state/store.js?v=60';
-import { schedulePush } from './sync.js?v=60';
-import { toast } from '../ui/modal.js?v=60';
-import { themeCover } from '../ui/home.js?v=60';
+import { $, clampRange } from '../lib/helpers.js?v=61';
+import { DEFAULT_AVATAR, IMG_ADJUST_KINDS, THEMES, themeOf } from '../config/constants.js?v=61';
+import { LS_KEY, commit, normalize, setState, state } from '../state/store.js?v=61';
+import { schedulePush } from './sync.js?v=61';
+import { toast } from '../ui/modal.js?v=61';
+import { themeCover } from '../ui/home.js?v=61';
 
 /* ───────────── 사진 크기·위치 (확대 · 좌우 · 위아래) ─────────────
    state.imgAdjust = { cover|cat|avatar: { x: 0~100, y: 0~100, zoom: 100~200 } }

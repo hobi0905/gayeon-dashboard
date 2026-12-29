@@ -3,8 +3,8 @@
    D-Day 계산
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysBetween, todayISO } from '../lib/helpers.js?v=60';
-import { state } from '../state/store.js?v=60';
+import { $, daysBetween, todayISO } from '../lib/helpers.js?v=61';
+import { state } from '../state/store.js?v=61';
 
 /* ───────────── d-day ───────────── */
 export function upcomingExams() {

@@ -3,9 +3,9 @@
    전달 잔액 이월 계산 · ON/OFF
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysInMonth, pad2, parseISO } from '../lib/helpers.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { amtOf, goalUsed, isIncome, isSaving, plannedSum } from './finance.js?v=60';
+import { $, daysInMonth, pad2, parseISO } from '../lib/helpers.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { amtOf, goalUsed, isIncome, isSaving, plannedSum } from './finance.js?v=61';
 
 /* ───────────── 지난달 잔액 이월 ─────────────
    매달 1일에 전달 잔액을 '잔액' 카테고리(수입)로 얹는다. 저장하지 않고 그때그때 계산하며,

@@ -3,10 +3,10 @@
    캘린더 일정·시험 매핑 · 월 아젠다
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysInMonth, pad2, parseISO } from '../lib/helpers.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { incomeOn, plannedOn, savedOn, spentOn } from './finance.js?v=60';
-import { carryoverOn } from './carryover.js?v=60';
+import { $, daysInMonth, pad2, parseISO } from '../lib/helpers.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { incomeOn, plannedOn, savedOn, spentOn } from './finance.js?v=61';
+import { carryoverOn } from './carryover.js?v=61';
 
 /* ───────────── calendar ───────────── */
 export function eventsOn(dateStr) {

@@ -3,14 +3,14 @@
    가계부 상세 — 카테고리 원형 그래프
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysInMonth, esc, fmtDateShort, pad2, won } from '../lib/helpers.js?v=60';
-import { compactWon } from '../lib/html.js?v=60';
-import { CATEGORY_PALETTE } from '../config/constants.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { categoryColor } from '../domain/categories.js?v=60';
-import { GOAL_CAT_PREFIX, amtOf, goalCatOf, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js?v=60';
-import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js?v=60';
+import { $, daysInMonth, esc, fmtDateShort, pad2, won } from '../lib/helpers.js?v=61';
+import { compactWon } from '../lib/html.js?v=61';
+import { CATEGORY_PALETTE } from '../config/constants.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { categoryColor } from '../domain/categories.js?v=61';
+import { GOAL_CAT_PREFIX, amtOf, goalCatOf, goalHiddenAt, goalUsed, goalUsedName, isIncome, isSaving, plannedOn } from '../domain/finance.js?v=61';
+import { carryShown, carryoverAmount, finCarryItem, monthPrefix } from '../domain/carryover.js?v=61';
 
 /* ───────────── 가계부 요약 카드 → 이번 달 상세 + 원형 그래프 ───────────── */
 export const FIN_DETAIL = {
@@ -34,8 +34,9 @@ export function financeMonthItems(kind) {
     return rows.sort((a, b) => (a.date || '').localeCompare(b.date || '') || String(a.id || '').localeCompare(String(b.id || '')));
   }
   if (kind === 'saving') {
+    const hidden = archivedHiddenSet(prefix);
     return state.finance.expenses
-      .filter(e => e && String(e.date || '').startsWith(prefix) && isSaving(e))
+      .filter(e => e && String(e.date || '').startsWith(prefix) && isSaving(e) && !entryHiddenForArchive(e, hidden))
       .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e) }))
       .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
   }
@@ -55,11 +56,13 @@ export function financeSavingMonthDetail() {
   const y = ui.finMonth.getFullYear(), m = ui.finMonth.getMonth() + 1;
   const prefix = monthPrefix(y, m);
   const list = state.finance.expenses || [];
+  /* 종료(보관)한 목표는 종료한 달 다음 달부터 숨긴다 — 그 달 저축·사용 내역도 함께 뺀다 */
+  const hidden = archivedHiddenSet(prefix);
   const saved = list
-    .filter(e => e && String(e.date || '').startsWith(prefix) && isSaving(e))
+    .filter(e => e && String(e.date || '').startsWith(prefix) && isSaving(e) && !entryHiddenForArchive(e, hidden))
     .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'in' }));
   const used = list
-    .filter(e => e && String(e.date || '').startsWith(prefix) && goalUsed(e))
+    .filter(e => e && String(e.date || '').startsWith(prefix) && goalUsed(e) && !entryHiddenForArchive(e, hidden))
     .map(e => ({ id: e.id, date: e.date, title: e.title, cat: e.cat || '기타', amount: amtOf(e), memo: e.memo || '', flow: 'out', goalName: goalUsedName(e), fromGoalId: String(e.fromGoalId || '') }));
   const items = saved.concat(used)
     .map((it, seq) => Object.assign(it, { seq }))
@@ -76,6 +79,28 @@ export function financeSavingMonthDetail() {
   const remaining = savedSum - usedSum;
   const cumulative = carrySum + remaining;
   return { items, saved, used, savedSum, usedSum, remaining, carrySum, baseSum, ledgerCarrySum, cumulative, groups };
+}
+
+/* 종료(보관)한 목표 숨기기 — 선택한 달(prefix 'YYYY-MM')이 목표의 종료월보다 뒤이면 그 목표를 뺀다.
+   · 종료한 달까지(prefix <= 종료월)는 기존 금액·저축·사용 기록을 100% 그대로 보여준다
+   · 그 다음 달부터는 기존 금액(g.saved)·이월·그 달 저축·사용·목표 줄까지 모두 숨겨서 화면이 깔끔하고 합계도 서로 맞는다 */
+function archivedHiddenSet(prefix) {
+  const ids = new Set(), names = new Set();
+  const goals = (state.finance && state.finance.goals) || [];
+  goals.forEach(g => {
+    if (!g || !goalHiddenAt(g, prefix)) return;
+    if (g.id != null && g.id !== '') ids.add(String(g.id));
+    if (g.name) names.add(String(g.name));
+  });
+  return { ids, names };
+}
+function entryHiddenForArchive(e, hidden) {
+  if (!hidden || (!hidden.ids.size && !hidden.names.size)) return false;
+  if (isSaving(e)) {
+    const cat = String(e.cat || '');
+    return cat.startsWith(GOAL_CAT_PREFIX) && hidden.names.has(cat.slice(GOAL_CAT_PREFIX.length));
+  }
+  return goalUsed(e) && hidden.ids.has(String(e.fromGoalId || ''));
 }
 
 /* 목표 찾기 — 이름·id 어느 쪽으로 와도 같은 목표 id 키('goal:<id>')로 묶는다 */
@@ -114,6 +139,7 @@ function savingEntryGroup(e, flow, idx) {
    · 기존 금액도 목표 id 키('goal:<id>')로 붙어 '[목표] 이름' 저축·fromGoalId 사용과 같은 줄로 묶인다 */
 export function savingCarryover(prefix) {
   const idx = goalIndex();
+  const hidden = archivedHiddenSet(prefix);
   const map = new Map();
   const touch = info => {
     let r = map.get(info.key);
@@ -124,6 +150,8 @@ export function savingCarryover(prefix) {
   /* 1) 기존 금액 — 투자 탭 재무목표의 직접 입력 '모은 금액' */
   idx.goals.forEach(g => {
     if (!g) return;
+    /* 종료한 달 다음 달부터는 기존 금액도 숨긴다 */
+    if (g.id != null && g.id !== '' ? hidden.ids.has(String(g.id)) : (g.name && hidden.names.has(String(g.name)))) return;
     const base = Number(g.saved) || 0;
     if (!base) return;
     const name = String(g.name || '');
@@ -137,6 +165,7 @@ export function savingCarryover(prefix) {
     const date = String(e.date || '');
     const ym = date.slice(0, 7);
     if (!ym || ym >= pm) return;
+    if (entryHiddenForArchive(e, hidden)) return;
     if (isSaving(e)) {
       const r = touch(savingEntryGroup(e, 'in', idx));
       r.carry += amtOf(e);

@@ -3,13 +3,13 @@
    STUDY 모달 — 캘린더·일별 목표 · 이달/이주/오늘 목표 · 시험·지원
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { WEEK_KO, daysBetween, esc, fmtDateKo, fmtDateShort, isoOf, parseISO, pad2, todayISO } from '../lib/helpers.js?v=60';
-import { F_CELL, F_DATE, F_OPT } from '../lib/html.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { examsOn, monthCells } from '../domain/calendar.js?v=60';
-import { ddayLabel } from '../domain/dday.js?v=60';
-import { goalRowsHtml, sortGoals } from './home.js?v=60';
+import { WEEK_KO, daysBetween, esc, fmtDateKo, fmtDateShort, isoOf, parseISO, pad2, todayISO } from '../lib/helpers.js?v=61';
+import { F_CELL, F_DATE, F_OPT } from '../lib/html.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { examsOn, monthCells } from '../domain/calendar.js?v=61';
+import { ddayLabel } from '../domain/dday.js?v=61';
+import { goalRowsHtml, sortGoals } from './home.js?v=61';
 
 /* ───────────── STUDY modal ───────────── */
 /* 시험·지원 구분 — 추가·수정·D-DAY·캘린더 모두 이 목록을 쓴다 */

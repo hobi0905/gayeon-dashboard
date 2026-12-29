@@ -3,7 +3,7 @@
    상수 · 테마 프리셋 · 시드 데이터 · 토스형 카테고리 · 대출 상수
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, dateOnly, isYM, uid, ymAdd, ymIndex } from '../lib/helpers.js?v=60';
+import { $, dateOnly, isYM, uid, ymAdd, ymIndex } from '../lib/helpers.js?v=61';
 
 /* ───────────── seed ───────────── */
 export const SEED_EVENTS = [
@@ -339,3 +339,14 @@ export const LEGACY_EXPENSE_CAT = { '카페': '카페·간식', '교통': '교�
 export const TYPE_LABEL = { expense: '지출', income: '수입', saving: '저축' };
 /* '지출'/'수입'/'저축' → 저장 키 */
 export const typeKeyOf = label => (label === '수입' ? 'income' : label === '저축' ? 'saving' : 'expense');
+/* 재무목표 사용 완료(보관) — 화면에 보이는 이름은 여기 한 곳만 바꾸면 된다 */
+export const GOAL_ARCHIVE_LABEL = {
+  action: '사용 완료',                /* 활성 목표 카드의 완료 버튼 */
+  section: '사용 완료된 목표 보기',     /* 접힌 목록 제목 (뒤에 '(N개)'가 붙는다) */
+  promptTitle: '목표 사용 완료',
+  dateLabel: '사용 완료 날짜',
+  confirmText: '사용 완료',
+  rowDate: '사용 완료',
+  reopen: '다시 열기',
+  remove: '완전 삭제',
+};

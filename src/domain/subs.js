@@ -3,7 +3,7 @@
    정기구독 도메인 — 결제일 계산 (순수 계산)
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, dateOnly, daysInMonth, pad2, parseISO, todayISO } from '../lib/helpers.js?v=60';
+import { $, dateOnly, daysInMonth, pad2, parseISO, todayISO } from '../lib/helpers.js?v=61';
 
 export function subCycleLabel(s) {
   const day = Number(s.day) || 1;

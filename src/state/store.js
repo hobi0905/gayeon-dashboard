@@ -3,12 +3,12 @@
    전역 상태 — normalize · localStorage 저장 · commit
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { clampRange, parseTags } from '../lib/helpers.js?v=60';
-import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, mergeStudyDailySeed, normalizeLoans, normalizeStudyDaily, purgeRetiredSeeds, seedState } from '../config/constants.js?v=60';
-import { subStartDate } from '../domain/subs.js?v=60';
-import { renderSyncBadge, schedulePush } from '../services/sync.js?v=60';
-import { renderModal, toast } from '../ui/modal.js?v=60';
-import { renderCalendar, renderDday, renderHero, renderHomeGoals } from '../ui/home.js?v=60';
+import { clampRange, dateOnly, parseTags } from '../lib/helpers.js?v=61';
+import { DEFAULT_CODE, DEFAULT_THEME, IMG_ADJUST_KINDS, LEGACY_EXPENSE_CAT, THEMES, mergeStudyDailySeed, normalizeLoans, normalizeStudyDaily, purgeRetiredSeeds, seedState } from '../config/constants.js?v=61';
+import { subStartDate } from '../domain/subs.js?v=61';
+import { renderSyncBadge, schedulePush } from '../services/sync.js?v=61';
+import { renderModal, toast } from '../ui/modal.js?v=61';
+import { renderCalendar, renderDday, renderHero, renderHomeGoals } from '../ui/home.js?v=61';
 
 /* ───────────── state ───────────── */
 export const LS_KEY = 'gayeon_dashboard_v3';
@@ -27,6 +27,16 @@ export function normalize(s) {
   out.study.dailySeeded = true;
   if (!study.dailySeeded) mergeStudyDailySeed(out.study.daily);
   out.finance = Object.assign({ expenses: [], goals: [], invest: [], subs: [], planned: [], customCategories: [] }, s.finance || {});
+  /* 재무목표 — 종료(보관)한 목표의 archivedAt('YYYY-MM-DD')을 보존한다. 날짜가 아니면 버리고, 종료 안 한 목표에는 남기지 않는다 */
+  out.finance.goals = (out.finance.goals || []).filter(Boolean).map(g => {
+    const row = Object.assign({}, g);
+    if (row.archivedAt) {
+      const d = dateOnly(row.archivedAt);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(d)) row.archivedAt = d;
+      else delete row.archivedAt;
+    }
+    return row;
+  });
   out.finance.loans = normalizeLoans(out.finance.loans);
   /* 사용자 정의 카테고리 — 문자열/객체 어느 쪽으로 저장됐어도 {name, icon, color}로 맞춘다 */
   out.finance.customCategories = ((out.finance.customCategories || []).map(c => (typeof c === 'string' ? { name: c } : c) || {})

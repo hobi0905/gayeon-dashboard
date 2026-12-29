@@ -3,16 +3,16 @@
    홈 화면 — 커버·테마·D-DAY·이달의 목표·캘린더·시계
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, WEEK_KO, daysBetween, esc, fmtDateKo, isoOf, pad2, todayISO, won } from '../lib/helpers.js?v=60';
-import { DEFAULT_AVATAR, THEMES, themeOf } from '../config/constants.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { commit, state } from '../state/store.js?v=60';
-import { goalUsedOn, incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=60';
-import { carryoverOn } from '../domain/carryover.js?v=60';
-import { chipList, monthCells } from '../domain/calendar.js?v=60';
-import { ddayLabel, upcomingExams } from '../domain/dday.js?v=60';
-import { applyImgAdjust } from '../services/images.js?v=60';
-import { toast } from './modal.js?v=60';
+import { $, WEEK_KO, daysBetween, esc, fmtDateKo, isoOf, pad2, todayISO, won } from '../lib/helpers.js?v=61';
+import { DEFAULT_AVATAR, THEMES, themeOf } from '../config/constants.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { commit, state } from '../state/store.js?v=61';
+import { goalUsedOn, incomeOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=61';
+import { carryoverOn } from '../domain/carryover.js?v=61';
+import { chipList, monthCells } from '../domain/calendar.js?v=61';
+import { ddayLabel, upcomingExams } from '../domain/dday.js?v=61';
+import { applyImgAdjust } from '../services/images.js?v=61';
+import { toast } from './modal.js?v=61';
 
 export function renderHero() {
   applyTheme();

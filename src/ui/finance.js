@@ -3,21 +3,22 @@
    가계부 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, fmtDateKo, todayISO, won } from '../lib/helpers.js?v=60';
-import { F_CELL, F_OPT } from '../lib/html.js?v=60';
-import { themeOf } from '../config/constants.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { categoryColor, categoryIcon, expenseCatOptions } from '../domain/categories.js?v=60';
-import { amtOf, entriesOn, financeCalendar, financeStats, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=60';
-import { subCycleLabel, subStartLabel } from '../domain/subs.js?v=60';
-import { carryoverOn, finCarryOn } from '../domain/carryover.js?v=60';
-import { catPickerHtml } from './categorySheet.js?v=60';
-import { chartParts, financeMonthItems } from './financeDetailModal.js?v=60';
+import { $, esc, fmtDateKo, todayISO, won } from '../lib/helpers.js?v=61';
+import { F_CELL, F_OPT } from '../lib/html.js?v=61';
+import { themeOf } from '../config/constants.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { categoryColor, categoryIcon, expenseCatOptions } from '../domain/categories.js?v=61';
+import { amtOf, entriesOn, financeCalendar, financeStats, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, plannedSum, savedOn, spentOn } from '../domain/finance.js?v=61';
+import { subCycleLabel, subStartLabel } from '../domain/subs.js?v=61';
+import { carryoverOn, finCarryOn } from '../domain/carryover.js?v=61';
+import { catPickerHtml } from './categorySheet.js?v=61';
+import { chartParts, financeMonthItems } from './financeDetailModal.js?v=61';
 
 export function moneyFormHtml(dateStr) {
   /* 모은 돈 사용 — 재무목표가 있을 때만, 종류가 '지출'일 때만 보인다(수입·저축으로 바뀌면 숨김) */
-  const goals = (state.finance.goals || []).filter(g => g && g.name);
+  /* 종료(보관)한 목표는 새 '모은 돈 사용' 지출 고르기에서 뺀다 */
+  const goals = (state.finance.goals || []).filter(g => g && g.name && !g.archivedAt);
   const goalField = goals.length
     ? F_CELL(`모은 돈 사용 ${F_OPT}`, `<select class="in goal-from" name="fromGoalId" aria-label="모은 돈 사용">
         <option value="">안 함 (일반 지출)</option>

@@ -3,8 +3,8 @@
    날씨 · 10일 예보 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, todayISO } from '../lib/helpers.js?v=60';
-import { wxDayLabel, wxOf, wxState } from '../services/weather.js?v=60';
+import { $, esc, todayISO } from '../lib/helpers.js?v=61';
+import { wxDayLabel, wxOf, wxState } from '../services/weather.js?v=61';
 
 /* ───────────── weather modal ───────────── */
 export function renderWeatherModal() {

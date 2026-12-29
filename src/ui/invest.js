@@ -3,12 +3,13 @@
    투자 모달 · 부채현황
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, daysBetween, esc, fmtDateShort, fmtDot, isYM, todayISO, won } from '../lib/helpers.js?v=60';
-import { F_CELL, F_DATE, F_OPT } from '../lib/html.js?v=60';
-import { LOAN_RATE } from '../config/constants.js?v=60';
-import { state } from '../state/store.js?v=60';
-import { amtOf, goalSavedTotal, goalSavingSum, goalUsedEntries, loanTotalPrincipal } from '../domain/finance.js?v=60';
-import { loanChargeAt, loanDateIn, loanMonths, loanPayDay, loanRemainingTotal, loanRepayEnd, loanRowsOn, loansOf } from '../domain/loans.js?v=60';
+import { $, daysBetween, esc, fmtDateShort, fmtDot, isYM, todayISO, won } from '../lib/helpers.js?v=61';
+import { F_CELL, F_DATE, F_OPT } from '../lib/html.js?v=61';
+import { GOAL_ARCHIVE_LABEL, LOAN_RATE } from '../config/constants.js?v=61';
+import { state } from '../state/store.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { amtOf, goalSavedTotal, goalSavingSum, goalUsedEntries, goalUsedSum, loanTotalPrincipal } from '../domain/finance.js?v=61';
+import { loanChargeAt, loanDateIn, loanMonths, loanPayDay, loanRemainingTotal, loanRepayEnd, loanRowsOn, loansOf } from '../domain/loans.js?v=61';
 
 /* ───────────── 🏦 부채현황 (📈 투자 안 · 주식투자 아래) ───────────── */
 export function loanStatusOf(l, ym) {
@@ -147,12 +148,37 @@ export function goalUseNoteHtml(list, sum, saved) {
   </div>`;
 }
 export function renderInvestModal() {
-  const goals = state.finance.goals;
+  const allGoals = (state.finance.goals || []).filter(Boolean);
+  /* 진행 중인 목표 / 종료(보관)한 목표 — 종료는 삭제가 아니라서 기록(g.saved·저축·사용)은 그대로 남는다 */
+  const goals = allGoals.filter(g => !g.archivedAt);
+  const archived = allGoals.filter(g => !!g.archivedAt);
+  const L = GOAL_ARCHIVE_LABEL;
   const invest = state.finance.invest;
-  /* 모은 금액 = 직접 적은 saved + 가계부 '[목표] 이름' 저축 전부(오늘·과거·미래 날짜 모두) */
+  /* 모은 금액 = 직접 적은 saved + 가계부 '[목표] 이름' 저축 전부(오늘·과거·미래 날짜 모두)
+     상단 요약·달성률은 진행 중인 목표만 센다 (종료한 목표는 완료된 자금이라 빠진다) */
   const savedSum = goals.reduce((s, g) => s + goalSavedTotal(g), 0);
   const targetSum = goals.reduce((s, g) => s + (Number(g.target) || 0), 0);
   const goalPct = targetSum > 0 ? Math.min(100, Math.round(savedSum / targetSum * 100)) : 0;
+  const archivedHtml = archived.length ? `<div class="goal-arch">
+      <button class="goal-arch-toggle" data-act="fgoal-arch-toggle" aria-expanded="${ui.goalArchOpen ? 'true' : 'false'}">
+        <span class="ga-title">🗂 ${esc(L.section)} <b>(${archived.length}개)</b></span>
+        <span class="ga-arrow">${ui.goalArchOpen ? '▴' : '▾'}</span>
+      </button>
+      <div class="goal-arch-list"${ui.goalArchOpen ? '' : ' hidden'}>
+        ${archived.map(g => {
+          const total = goalSavedTotal(g), usedSum = goalUsedSum(g);
+          return `<div class="goal-arch-row" data-id="${esc(g.id)}">
+            <div class="ga-top"><span class="ga-name">${esc(g.name)}</span></div>
+            <div class="ga-meta">${esc(L.rowDate)}: ${fmtDot(g.archivedAt)} · 모은 금액 ₩${won(total)} · 사용 ₩${won(usedSum)}</div>
+            <div class="ga-note">지난 저축·사용 기록은 그대로 보관 · 사용 완료한 달 다음 달부터 저축·투자 상세에서 숨겨요</div>
+            <div class="ga-acts">
+              <button class="mini-btn wide" data-act="fgoal-unarchive" data-id="${esc(g.id)}">↩ ${esc(L.reopen)}</button>
+              <button class="mini-btn wide danger" data-act="fgoal-del" data-id="${esc(g.id)}">🗑 ${esc(L.remove)}</button>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+    </div>` : '';
   return `
     <div class="stat-row">
       <div class="stat"><div class="k">재무목표</div><div class="v">${goals.length}<small>개</small></div></div>
@@ -179,14 +205,16 @@ export function renderInvestModal() {
           ${fromBook ? `<div class="goal-from">🏦 가계부 저축 ＋₩${won(fromBook)} 포함</div>` : ''}
           <div class="goal-bot">
             <span>${g.deadline ? `기한 ${fmtDateShort(g.deadline)}${left != null ? ` · ${left >= 0 ? left + '일 남음' : Math.abs(left) + '일 지남'}` : ''}` : '기한 없음'}</span>
-            <span>
-              <button class="icon-x" data-act="fgoal-edit" data-id="${g.id}">✏️</button>
-              <button class="icon-x" data-act="fgoal-del" data-id="${g.id}">✕</button>
+            <span class="goal-acts">
+              <button class="goal-done-btn" data-act="fgoal-archive" data-id="${esc(g.id)}">✓ ${esc(L.action)}</button>
+              <button class="icon-x" data-act="fgoal-edit" data-id="${esc(g.id)}">✏️</button>
+              <button class="icon-x" data-act="fgoal-del" data-id="${esc(g.id)}">✕</button>
             </span>
           </div>
           ${usedSum ? goalUseNoteHtml(used, usedSum, saved) : ''}
         </div>`;
       }).join('') : '<div class="empty">목표를 세워보면 진행률이 여기에 차곡차곡 쌓여요</div>'}
+      ${archivedHtml}
       <form class="add-form" data-form="fgoal">
         ${F_CELL('목표 이름', '<input class="in" name="name" placeholder="예: 비상금 300만" maxlength="40" required>', 'w2')}
         ${F_CELL('목표 금액', '<input class="in num" name="target" inputmode="numeric" placeholder="0" required>')}

@@ -3,9 +3,9 @@
    가계부 카테고리 — 사용자 정의 카테고리 · 아이콘 · 색
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $ } from '../lib/helpers.js?v=60';
-import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_PALETTE, EXPENSE_CATS, INCOME_CATS, SAVING_FALLBACK_CATS } from '../config/constants.js?v=60';
-import { state } from '../state/store.js?v=60';
+import { $ } from '../lib/helpers.js?v=61';
+import { CATEGORY_COLORS, CATEGORY_ICONS, CATEGORY_PALETTE, EXPENSE_CATS, INCOME_CATS, SAVING_FALLBACK_CATS } from '../config/constants.js?v=61';
+import { state } from '../state/store.js?v=61';
 
 /* 문자열 → 팔레트 자리 (옛/알 수 없는 카테고리도 매번 같은 색) */
 export function catHashOf(str) {
@@ -40,7 +40,8 @@ export function expenseCatOptions() {
 /* 저축 카테고리 = 📈 투자 탭의 재무목표·주식투자 항목과 자동 연동 */
 export function savingCatOptions() {
   const out = [];
-  (state.finance.goals || []).forEach(g => { if (g && g.name) out.push(`[목표] ${g.name}`); });
+  /* 종료(보관)한 목표는 새 저축 항목 고르기에서 뺀다 — 기존 저축 기록은 그대로 남는다 */
+  (state.finance.goals || []).forEach(g => { if (g && g.name && !g.archivedAt) out.push(`[목표] ${g.name}`); });
   (state.finance.invest || []).forEach(v => { if (v && v.name) out.push(`[주식] ${v.name}`); });
   return out.length ? out : SAVING_FALLBACK_CATS.slice();
 }

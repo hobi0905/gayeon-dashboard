@@ -3,25 +3,25 @@
    클릭 액션 위임 · 폼 제출 라우팅
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, $$, clampNum, fmtDateKo, isYM, parseTags, tagText, todayISO, uid, ymAdd } from '../lib/helpers.js?v=60';
-import { catOptionHtml } from '../lib/html.js?v=60';
-import { LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '../config/constants.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { LS_KEY, commit, setState, state } from '../state/store.js?v=60';
-import { catOptionsFor, expenseCatOptions } from '../domain/categories.js?v=60';
-import { amtOf, goalById, goalCatOf, isIncome, isSaving } from '../domain/finance.js?v=60';
-import { nextSubDate, subStartLabel } from '../domain/subs.js?v=60';
-import { loanMonths } from '../domain/loans.js?v=60';
-import { carryShown, setCarryShown } from '../domain/carryover.js?v=60';
-import { applyRemote, cloudPull, cloudPush, setSync, started, subscribeRealtime } from '../services/sync.js?v=60';
-import { openWeather, wxRefresh } from '../services/weather.js?v=60';
-import { applyImgAdjust, clearImgAdjust, saveImgAdjust, setImgAdjust } from '../services/images.js?v=60';
-import { askPrompt, closeModal, openModal, renderModal, toast } from './modal.js?v=60';
-import { openCatSheet, syncCatPicker } from './categorySheet.js?v=60';
-import { renderCalendar, switchTheme, themeCover } from './home.js?v=60';
-import { EXAM_TYPES, GOAL_META, ensureStudyDay, studyDayOf } from './study.js?v=60';
-import { MOODS } from './memo.js?v=60';
-import { openCalendarModal } from './calendarModal.js?v=60';
+import { $, $$, clampNum, fmtDateKo, isYM, parseTags, tagText, todayISO, uid, won, ymAdd } from '../lib/helpers.js?v=61';
+import { catOptionHtml } from '../lib/html.js?v=61';
+import { GOAL_ARCHIVE_LABEL, LOAN_RATE, THEMES, TYPE_LABEL, seedState, themeOf, typeKeyOf } from '../config/constants.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { LS_KEY, commit, setState, state } from '../state/store.js?v=61';
+import { catOptionsFor, expenseCatOptions } from '../domain/categories.js?v=61';
+import { amtOf, goalById, goalCatOf, goalSavedTotal, goalSavingEntries, goalUsedEntries, goalUsedSum, isIncome, isSaving } from '../domain/finance.js?v=61';
+import { nextSubDate, subStartLabel } from '../domain/subs.js?v=61';
+import { loanMonths } from '../domain/loans.js?v=61';
+import { carryShown, setCarryShown } from '../domain/carryover.js?v=61';
+import { applyRemote, cloudPull, cloudPush, setSync, started, subscribeRealtime } from '../services/sync.js?v=61';
+import { openWeather, wxRefresh } from '../services/weather.js?v=61';
+import { applyImgAdjust, clearImgAdjust, saveImgAdjust, setImgAdjust } from '../services/images.js?v=61';
+import { askPrompt, closeModal, openModal, renderModal, toast } from './modal.js?v=61';
+import { openCatSheet, syncCatPicker } from './categorySheet.js?v=61';
+import { renderCalendar, switchTheme, themeCover } from './home.js?v=61';
+import { EXAM_TYPES, GOAL_META, ensureStudyDay, studyDayOf } from './study.js?v=61';
+import { MOODS } from './memo.js?v=61';
+import { openCalendarModal } from './calendarModal.js?v=61';
 
 /* ───────────── forms ───────────── */
 /* form.name 같은 이름 충돌을 피하려고 항상 name 속성으로 직접 찾는다 */
@@ -349,10 +349,13 @@ document.addEventListener('click', async ev => {
       const e = state.finance.expenses.find(x => x.id === id); if (!e) break;
       const type0 = isIncome(e) ? 'income' : isSaving(e) ? 'saving' : 'expense';
       const cats0 = catOptionsFor(type0);
-      /* '모은 돈 사용' — 재무목표가 있을 때만 칸을 만들고, 종류가 지출일 때만 보인다 */
-      const goalList = (state.finance.goals || []).filter(g => g && g.name);
-      const goalOpts = [{ value: '', label: '안 함 (일반 지출)' }].concat(goalList.map(g => ({ value: g.id, label: g.name })));
+      /* '모은 돈 사용' — 재무목표가 있을 때만 칸을 만들고, 종류가 지출일 때만 보인다.
+         종료(보관)한 목표는 새로 고를 수 없게 빼되, 이 내역이 이미 쓰던 목표는 남겨 둔다(수정이 풀리지 않게) */
+      const goalList = (state.finance.goals || []).filter(g => g && g.name && (!g.archivedAt || String(e.fromGoalId || '') === String(g.id)));
+      const goalOpts = [{ value: '', label: '안 함 (일반 지출)' }].concat(goalList.map(g => ({ value: g.id, label: g.archivedAt ? `${g.name} (종료됨)` : g.name })));
       const showGoal = type0 === 'expense' && goalList.length > 0;
+      /* 종료된 목표의 저축을 수정할 때도 카테고리가 풀리지 않게 지금 값은 목록에 남긴다 */
+      if (type0 === 'saving' && e.cat && !cats0.includes(e.cat)) cats0.push(e.cat);
       const fields0 = [
         { key: 'date', label: '날짜', type: 'date', value: e.date },
         { key: 'type', label: '종류', type: 'select', options: ['지출', '수입', '저축'], value: TYPE_LABEL[type0] },
@@ -446,7 +449,49 @@ document.addEventListener('click', async ev => {
       if (scheduleChanged) s.startDate = nextSubDate(s, todayISO());
       commit(); break;
     }
-    case 'fgoal-del': state.finance.goals = state.finance.goals.filter(x => x.id !== id); commit(); break;
+    case 'fgoal-del': {
+      const g = state.finance.goals.find(x => x.id === id); if (!g) break;
+      /* 가계부 저축·사용 기록이 연결된 목표는 지우기 전에 한 번 묻는다 — 기록은 가계부에 남지만 목표 연결이 사라진다.
+         기록을 지우지 않고 보관만 하고 싶으면 '종료'를 쓰면 된다. 기록이 없는 목표는 기존처럼 바로 삭제 */
+      const linked = goalSavingEntries(g).length + goalUsedEntries(g).length + ((Number(g.saved) || 0) > 0 ? 1 : 0);
+      if (linked) {
+        const r = await askPrompt({
+          title: g.archivedAt ? `${GOAL_ARCHIVE_LABEL.remove} · ${g.name}` : '재무목표 삭제',
+          message: g.archivedAt
+            ? `'${g.name}' 목표를 완전히 지워요. 목표와 연결된 가계부 저축·사용 기록은 가계부에 남아 있지만 '${g.name}' 이름의 목표 표시는 사라져요.`
+            : `'${g.name}'에는 가계부 기록이 ${linked}건 연결돼 있어요. 지워도 가계부 기록은 남지만 투자 탭 목표가 사라져요. 기록을 그대로 보관하고 싶으면 삭제 대신 '${GOAL_ARCHIVE_LABEL.action}' 버튼을 써 주세요.`,
+          fields: [], confirmText: g.archivedAt ? GOAL_ARCHIVE_LABEL.remove : '삭제',
+        });
+        if (!r) break;
+      }
+      state.finance.goals = state.finance.goals.filter(x => x.id !== id);
+      commit(); toast(g.archivedAt ? `${GOAL_ARCHIVE_LABEL.remove}했어요 · 가계부 기록은 남아 있어요` : '목표를 삭제했어요');
+      break;
+    }
+    /* 재무목표 사용 완료(보관) — 삭제가 아니라 archivedAt 날짜만 적는다. 지출 기록은 만들지 않는다 */
+    case 'fgoal-archive': {
+      const g = state.finance.goals.find(x => x.id === id); if (!g || g.archivedAt) break;
+      const L = GOAL_ARCHIVE_LABEL;
+      const r = await askPrompt({
+        title: `${L.promptTitle} · ${g.name}`,
+        message: '지출 기록 없이 완료 처리돼요. 고른 달까지는 과거 저축·사용 내역이 가계부 저축·투자 상세에 그대로 보이고, 그 다음 달부터 숨겨져요. 지난 기록은 지워지지 않아요.',
+        fields: [{ key: 'archivedAt', label: L.dateLabel, type: 'date', value: todayISO() }],
+        confirmText: L.confirmText,
+      });
+      if (!r) break;
+      const date = /^\d{4}-\d{2}-\d{2}$/.test(String(r.archivedAt || '')) ? String(r.archivedAt) : todayISO();
+      g.archivedAt = date;
+      commit(); toast(`'${g.name}' ${L.action} · ${date.replace(/-/g, '.')} 기록은 그대로 보관돼요`);
+      break;
+    }
+    /* 사용 완료한 목표 다시 열기 — archivedAt만 지우면 진행 중인 목표와 이월에 다시 나타난다 */
+    case 'fgoal-unarchive': {
+      const g = state.finance.goals.find(x => x.id === id); if (!g || !g.archivedAt) break;
+      delete g.archivedAt;
+      commit(); toast(`'${g.name}' 목표를 다시 열었어요`);
+      break;
+    }
+    case 'fgoal-arch-toggle': ui.goalArchOpen = !ui.goalArchOpen; renderModal(); break;
     case 'fgoal-edit': {
       const g = state.finance.goals.find(x => x.id === id); if (!g) break;
       const r = await askPrompt({

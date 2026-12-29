@@ -306,6 +306,15 @@ body[data-theme="xmas"] .goal-pct{color:#a97f3e;}
 body[data-theme="xmas"] .goal-bot{color:#ac9a85;}
 body[data-theme="xmas"] .goal-from{color:#8a7458;}
 body[data-theme="xmas"] .goal-use{background:#fdf9f1;border-color:#f0e6d4;}
+body[data-theme="xmas"] .goal-done-btn{background:#fffaf0;border-color:#ecdfcb;color:#8a7458;}
+body[data-theme="xmas"] .goal-done-btn:hover{background:#f8f0e1;border-color:#e0cfb4;}
+body[data-theme="xmas"] .goal-arch-toggle{background:#fffbf3;border-color:#ecdfcb;color:#9c8870;}
+body[data-theme="xmas"] .goal-arch-toggle .ga-title b{color:#8a7458;}
+body[data-theme="xmas"] .goal-arch-row{background:#fffdf8;border-color:#f2e7d6;}
+body[data-theme="xmas"] .ga-name{color:#4b6350;}
+body[data-theme="xmas"] .ga-meta{color:#9c8870;}
+body[data-theme="xmas"] .ga-note{color:#b0a08c;}
+body[data-theme="xmas"] .ga-acts .mini-btn.danger{background:#fffaf0;border-color:#ecdfcb;color:#b98a7e;}
 body[data-theme="xmas"] .gu-head,body[data-theme="xmas"] .gu-amt{color:#98794a;}
 body[data-theme="xmas"] .gu-left{color:#3f6b55;}
 body[data-theme="xmas"] .gu-left.neg{color:#a9373f;}

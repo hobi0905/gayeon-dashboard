@@ -3,22 +3,22 @@
    모달 프레임워크 · prompt 카드 · toast
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, fmtDateKo } from '../lib/helpers.js?v=60';
-import { syncDateShells } from '../lib/html.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { expenseCatOptions } from '../domain/categories.js?v=60';
-import { catPickerHtml } from './categorySheet.js?v=60';
-import { renderStudyModal } from './study.js?v=60';
-import { renderFinanceModal } from './finance.js?v=60';
-import { renderInvestModal } from './invest.js?v=60';
-import { FIN_DETAIL, renderFinanceDetailModal } from './financeDetailModal.js?v=60';
-import { renderWishModal } from './wishlist.js?v=60';
-import { renderMemoModal } from './memo.js?v=60';
-import { renderDayModal } from './dayModal.js?v=60';
-import { renderSettingsModal } from './settings.js?v=60';
-import { renderCalendarModal } from './calendarModal.js?v=60';
-import { renderWeatherModal } from './weatherModal.js?v=60';
-import { renderFinalGoalModal } from './finalGoal.js?v=60';
+import { $, esc, fmtDateKo } from '../lib/helpers.js?v=61';
+import { syncDateShells } from '../lib/html.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { expenseCatOptions } from '../domain/categories.js?v=61';
+import { catPickerHtml } from './categorySheet.js?v=61';
+import { renderStudyModal } from './study.js?v=61';
+import { renderFinanceModal } from './finance.js?v=61';
+import { renderInvestModal } from './invest.js?v=61';
+import { FIN_DETAIL, renderFinanceDetailModal } from './financeDetailModal.js?v=61';
+import { renderWishModal } from './wishlist.js?v=61';
+import { renderMemoModal } from './memo.js?v=61';
+import { renderDayModal } from './dayModal.js?v=61';
+import { renderSettingsModal } from './settings.js?v=61';
+import { renderCalendarModal } from './calendarModal.js?v=61';
+import { renderWeatherModal } from './weatherModal.js?v=61';
+import { renderFinalGoalModal } from './finalGoal.js?v=61';
 
 /* ───────────── modal framework ───────────── */
 export const MODALS = {

@@ -3,9 +3,9 @@
    날씨 API(Open-Meteo) 조회 · 가공 · 위치
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, WEEK_KO, daysBetween, esc, isoOf, pad2, parseISO, todayISO } from '../lib/helpers.js?v=60';
-import { ui } from '../state/uiState.js?v=60';
-import { openModal, renderModal } from '../ui/modal.js?v=60';
+import { $, WEEK_KO, daysBetween, esc, isoOf, pad2, parseISO, todayISO } from '../lib/helpers.js?v=61';
+import { ui } from '../state/uiState.js?v=61';
+import { openModal, renderModal } from '../ui/modal.js?v=61';
 
 export const WX = {
   0: ['☀️', '맑음'], 1: ['🌤️', '대체로 맑음'], 2: ['⛅', '구름 조금'], 3: ['☁️', '흐림'],

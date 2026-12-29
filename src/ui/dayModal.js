@@ -3,13 +3,13 @@
    날짜 상세 모달
    (app.js 에서 기능별로 분리 · 동작은 그대로)
    ══════════════════════════════════════════════════════ */
-import { $, esc, won } from '../lib/helpers.js?v=60';
-import { F_CELL, F_OPT } from '../lib/html.js?v=60';
-import { amtOf, entriesOn, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, savedOn, spentOn } from '../domain/finance.js?v=60';
-import { carryoverOn } from '../domain/carryover.js?v=60';
-import { eventsOn, examsOn } from '../domain/calendar.js?v=60';
-import { moneyFormHtml } from './finance.js?v=60';
-import { EVENT_CAT_DEFAULT, EVENT_CAT_LABEL, EVENT_CATS } from '../config/constants.js?v=60';
+import { $, esc, won } from '../lib/helpers.js?v=61';
+import { F_CELL, F_OPT } from '../lib/html.js?v=61';
+import { amtOf, entriesOn, goalUsed, goalUsedName, goalUsedOn, incomeOn, isIncome, isSaving, moneyPillCls, moneySign, plannedOn, savedOn, spentOn } from '../domain/finance.js?v=61';
+import { carryoverOn } from '../domain/carryover.js?v=61';
+import { eventsOn, examsOn } from '../domain/calendar.js?v=61';
+import { moneyFormHtml } from './finance.js?v=61';
+import { EVENT_CAT_DEFAULT, EVENT_CAT_LABEL, EVENT_CATS } from '../config/constants.js?v=61';
 
 /* ───────────── day modal ───────────── */
 export const CATS = EVENT_CATS;
